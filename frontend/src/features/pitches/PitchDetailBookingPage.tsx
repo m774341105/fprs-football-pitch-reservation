@@ -1,0 +1,522 @@
+import React, { useEffect, useState } from 'react';
+import { useNavigate, useParams } from 'react-router-dom';
+import { Calendar, Clock, CreditCard, Lock, Repeat, ShieldCheck, Star } from 'lucide-react';
+import { apiClient, extractErrorMessage } from '../../shared/services/api';
+import { Booking, PaymentMethod, Pitch, TimeSlot } from '../../shared/types';
+import { useAuth } from '../../shared/hooks/useAuth';
+import { useI18n } from '../../shared/hooks/useI18n';
+import { useCountdown } from '../../shared/hooks/useCountdown';
+
+interface LockSession {
+  booking: Booking;
+  pricing: {
+    subtotal: number;
+    discountPercentage: number;
+    discountAmount: number;
+    totalAmount: number;
+  };
+  lockExpiresAt: string;
+}
+
+export function PitchDetailBookingPage() {
+  const { id } = useParams();
+  const navigate = useNavigate();
+  const { user } = useAuth();
+  const { t } = useI18n();
+
+  const [pitch, setPitch] = useState<Pitch | null>(null);
+  const [date, setDate] = useState<string>(() => {
+    const d = new Date();
+    d.setDate(d.getDate() + 1);
+    return d.toISOString().slice(0, 10);
+  });
+  const [slots, setSlots] = useState<TimeSlot[]>([]);
+  const [selectedSlotIds, setSelectedSlotIds] = useState<number[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [slotsLoading, setSlotsLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [successMsg, setSuccessMsg] = useState<string | null>(null);
+
+  // TX-01 / TX-02 Lock & Payment Modal
+  const [lockSession, setLockSession] = useState<LockSession | null>(null);
+  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('MADA');
+  const [cardHolderName, setCardHolderName] = useState('');
+  const [actionBusy, setActionBusy] = useState(false);
+
+  // TX-03 Weekly Recurring Modal
+  const [showRecurring, setShowRecurring] = useState(false);
+  const [recStartTime, setRecStartTime] = useState('20:00');
+  const [recWeeks, setRecWeeks] = useState(4);
+
+  const countdown = useCountdown(lockSession?.lockExpiresAt ?? null);
+
+  const loadPitch = async () => {
+    setLoading(true);
+    try {
+      const { data } = await apiClient.get<Pitch>(`/pitches/${id}`);
+      setPitch(data);
+    } catch (err) {
+      setError(extractErrorMessage(err));
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const loadSlots = async (targetDate: string) => {
+    setSlotsLoading(true);
+    setSelectedSlotIds([]);
+    try {
+      const { data } = await apiClient.get<{ slots: TimeSlot[] }>(`/pitches/${id}/slots`, {
+        params: { date: targetDate },
+      });
+      setSlots(data.slots);
+    } catch (err) {
+      setError(extractErrorMessage(err));
+    } finally {
+      setSlotsLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    loadPitch();
+  }, [id]);
+
+  useEffect(() => {
+    if (id && date) loadSlots(date);
+  }, [id, date]);
+
+  useEffect(() => {
+    if (countdown.isExpired && lockSession) {
+      setLockSession(null);
+      setError('انتهت مهلة القفل المؤقت (5 دقائق) وتم تحرير جميع الساعات تلقائياً.');
+      loadSlots(date);
+    }
+  }, [countdown.isExpired]);
+
+  const toggleSlot = (slot: TimeSlot) => {
+    if (slot.status !== 'AVAILABLE') return;
+    setError(null);
+    setSelectedSlotIds((prev) =>
+      prev.includes(slot.id) ? prev.filter((x) => x !== slot.id) : [...prev, slot.id],
+    );
+  };
+
+  const handleAtomicLock = async () => {
+    if (!user) {
+      navigate('/login');
+      return;
+    }
+    if (selectedSlotIds.length === 0) {
+      setError('اختر ساعة واحدة على الأقل (أو عدة ساعات متتالية) للمتابعة.');
+      return;
+    }
+    setActionBusy(true);
+    setError(null);
+    try {
+      const { data } = await apiClient.post<LockSession>('/bookings/lock', {
+        pitchId: Number(id),
+        slotIds: selectedSlotIds,
+      });
+      setLockSession(data);
+      setCardHolderName(user.fullName);
+      loadSlots(date);
+    } catch (err) {
+      setError(extractErrorMessage(err));
+      loadSlots(date);
+    } finally {
+      setActionBusy(false);
+    }
+  };
+
+  const handleReleaseLock = async () => {
+    if (!lockSession) return;
+    setActionBusy(true);
+    try {
+      await apiClient.post(`/bookings/${lockSession.booking.id}/release`);
+      setLockSession(null);
+      setSuccessMsg('تم فك القفل المؤقت وعادت جميع الساعات متاحة فوراً.');
+      loadSlots(date);
+    } catch (err) {
+      setError(extractErrorMessage(err));
+    } finally {
+      setActionBusy(false);
+    }
+  };
+
+  const handleConfirmPayment = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!lockSession) return;
+    setActionBusy(true);
+    setError(null);
+    try {
+      await apiClient.post(`/bookings/${lockSession.booking.id}/pay`, {
+        paymentMethod,
+        cardHolderName,
+      });
+      setLockSession(null);
+      setSuccessMsg('تم تأكيد الدفع وإصدار تذكرة الـ QR المشفرة بنجاح! جاري نقلك إلى حجوزاتك...');
+      setTimeout(() => navigate('/my-bookings'), 1200);
+    } catch (err) {
+      setError(extractErrorMessage(err));
+    } finally {
+      setActionBusy(false);
+    }
+  };
+
+  const handleRecurringSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!user) {
+      navigate('/login');
+      return;
+    }
+    setActionBusy(true);
+    setError(null);
+    try {
+      await apiClient.post('/bookings/recurring', {
+        pitchId: Number(id),
+        startDate: date,
+        startTime: recStartTime,
+        weeksCount: recWeeks,
+        paymentMethod,
+      });
+      setShowRecurring(false);
+      setSuccessMsg(`تم تثبيت الاشتراك الأسبوعي لمدة ${recWeeks} أسابيع وإصدار تذاكر الـ QR بنجاح!`);
+      loadSlots(date);
+    } catch (err) {
+      setError(extractErrorMessage(err));
+    } finally {
+      setActionBusy(false);
+    }
+  };
+
+  if (loading) {
+    return (
+      <div className="container page">
+        <div className="panel">جاري تحميل بيانات الملعب...</div>
+      </div>
+    );
+  }
+
+  if (!pitch) {
+    return (
+      <div className="container page">
+        <div className="alert alert-error">{error || 'الملعب غير موجود.'}</div>
+      </div>
+    );
+  }
+
+  const hourly = Number(pitch.hourlyPrice);
+  const discPct = selectedSlotIds.length >= 2 ? Number(pitch.multiSlotDisc) : 0;
+  const estSubtotal = hourly * selectedSlotIds.length;
+  const estTotal = estSubtotal - (estSubtotal * discPct) / 100;
+
+  return (
+    <div className="container page">
+      {error && <div className="alert alert-error">{error}</div>}
+      {successMsg && <div className="alert alert-success">{successMsg}</div>}
+
+      <div className="panel" style={{ marginBottom: 20 }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: 16 }}>
+          <div>
+            <h1>{pitch.name}</h1>
+            <p style={{ color: 'var(--ink-muted)', margin: '6px 0 12px' }}>
+              {pitch.city} — {pitch.address}
+            </p>
+            <div className="meta-row">
+              <span className="tag">{t(pitch.pitchSize)}</span>
+              <span className="tag">
+                {pitch.surfaceType === 'NATURAL' ? t('natural') : t('artificial')}
+              </span>
+              <span className="tag num">
+                خصم ساعتين+: {Number(pitch.multiSlotDisc)}%
+              </span>
+              <span className="tag num">
+                خصم الاشتراك الشهري: {Number(pitch.monthlyDisc)}%
+              </span>
+            </div>
+          </div>
+          <div style={{ textAlign: 'end' }}>
+            <div className="num" style={{ fontSize: '1.8rem', fontWeight: 800, color: 'var(--turf-deep)' }}>
+              {hourly} {t('sar')}
+            </div>
+            <div style={{ color: 'var(--ink-muted)', fontSize: '0.88rem' }}>لكل ساعة</div>
+          </div>
+        </div>
+        {pitch.description && (
+          <p style={{ marginTop: 14, color: 'var(--ink-muted)' }}>{pitch.description}</p>
+        )}
+      </div>
+
+      {/* Real-time Availability Slot Grid (FR-03 & FR-04) */}
+      <div className="panel" style={{ marginBottom: 20 }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}>
+          <div>
+            <h2>جدول الحصص اللحظي (FR-03 / FR-04)</h2>
+            <p style={{ margin: '4px 0 0', color: 'var(--ink-muted)', fontSize: '0.9rem' }}>
+              اختر ساعة واحدة أو عدة ساعات متتالية لقفلها ذرياً لمدة 5 دقائق أثناء الدفع.
+            </p>
+          </div>
+
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+            <label htmlFor="slot-date" style={{ fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+              <Calendar size={16} /> التاريخ:
+            </label>
+            <input
+              id="slot-date"
+              type="date"
+              className="input num"
+              style={{ width: 'auto' }}
+              value={date}
+              onChange={(e) => setDate(e.target.value)}
+            />
+            {user?.role === 'PLAYER' && (
+              <button type="button" className="btn btn-outline" onClick={() => setShowRecurring(true)}>
+                <Repeat size={16} />
+                تثبيت اشتراك أسبوعي (FR-05)
+              </button>
+            )}
+          </div>
+        </div>
+
+        <div className="meta-row" style={{ marginTop: 14 }}>
+          <span className="badge badge-green">متاح</span>
+          <span className="badge badge-amber">قيد الدفع (مقفل 5 دقائق)</span>
+          <span className="badge badge-red">محجوز / أوفلاين</span>
+          <span className="badge badge-indigo">اشتراك دوري</span>
+          <span className="badge badge-slate">صيانة</span>
+        </div>
+
+        {slotsLoading ? (
+          <p style={{ padding: 20 }}>جاري تحديث الساعات من قاعدة البيانات...</p>
+        ) : slots.length === 0 ? (
+          <div className="alert alert-warning" style={{ marginTop: 16 }}>
+            لا توجد حصص مولدة لهذا التاريخ بعد. جرّب اختيار تاريخ آخر.
+          </div>
+        ) : (
+          <div className="slot-grid">
+            {slots.map((slot) => {
+              const isSelected = selectedSlotIds.includes(slot.id);
+              const statusKey = slot.status.toLowerCase();
+              const cls = isSelected ? 'selected' : statusKey;
+              return (
+                <button
+                  key={slot.id}
+                  type="button"
+                  className={`slot-tile ${cls}`}
+                  disabled={slot.status !== 'AVAILABLE'}
+                  onClick={() => toggleSlot(slot)}
+                >
+                  <span className="num" style={{ fontWeight: 800, fontSize: '1.05rem' }}>
+                    <Clock size={14} style={{ verticalAlign: 'middle', marginInlineEnd: 4 }} />
+                    {slot.startTime} - {slot.endTime}
+                  </span>
+                  <span style={{ fontSize: '0.8rem', fontWeight: 600 }}>
+                    {isSelected ? 'مختارة للحجز' : t(statusKey)}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        )}
+
+        {selectedSlotIds.length > 0 && (
+          <div
+            style={{
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+              flexWrap: 'wrap',
+              gap: 14,
+              padding: 16,
+              borderRadius: 12,
+              background: 'var(--turf-soft)',
+              border: '1px solid #86efac',
+            }}
+          >
+            <div>
+              <strong>الساعات المختارة: {selectedSlotIds.length} ساعة</strong>
+              <div className="num" style={{ fontSize: '0.92rem', color: 'var(--turf-deep)' }}>
+                الإجمالي التقديري: <strong>{estTotal.toFixed(2)} ر.س</strong>
+                {discPct > 0 && ` (يشمل خصم ساعتين+ بنسبة ${discPct}%)`}
+              </div>
+            </div>
+            <button
+              type="button"
+              className="btn btn-primary"
+              disabled={actionBusy}
+              onClick={handleAtomicLock}
+            >
+              <Lock size={16} />
+              {actionBusy ? 'جاري قفل الساعات...' : 'قفل الساعات لمدة 5 دقائق والمتابعة للدفع'}
+            </button>
+          </div>
+        )}
+      </div>
+
+      {/* Verified Reviews Section */}
+      <div className="panel">
+        <h3>تقييمات اللاعبين ({pitch.reviews?.length || 0})</h3>
+        {!pitch.reviews || pitch.reviews.length === 0 ? (
+          <p style={{ color: 'var(--ink-muted)' }}>لا توجد تقييمات مسجلة لهذا الملعب حتى الآن.</p>
+        ) : (
+          <div style={{ display: 'grid', gap: 12, marginTop: 14 }}>
+            {pitch.reviews.map((rev) => (
+              <div
+                key={rev.id}
+                style={{ padding: 14, borderRadius: 10, border: '1px solid var(--line-subtle)' }}
+              >
+                <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                  <strong>{rev.player?.fullName || 'لاعب'}</strong>
+                  <span className="num" style={{ color: '#b45309', fontWeight: 700 }}>
+                    <Star size={14} fill="#f59e0b" color="#f59e0b" /> {rev.rating} / 5
+                  </span>
+                </div>
+                {rev.comment && <p style={{ margin: '6px 0 0', color: 'var(--ink-muted)' }}>{rev.comment}</p>}
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+
+      {/* TX-02 Payment Checkout Modal with Live 5-Min Countdown */}
+      {lockSession && (
+        <div className="modal-backdrop">
+          <div className="modal-card">
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
+              <h2>
+                <CreditCard size={20} style={{ verticalAlign: 'middle', marginInlineEnd: 8 }} />
+                تأكيد الدفع وإصدار تذكرة QR
+              </h2>
+              <span className="badge badge-amber timer" style={{ fontSize: '1rem', padding: '6px 12px' }}>
+                مهلة القفل: {countdown.formatted}
+              </span>
+            </div>
+
+            <div className="alert alert-warning">
+              جميع الساعات المختارة مقفلة مؤقتاً باسمك (Atomic Lock). إذا انتهى العداد أو ألغيت، تُفك
+              الساعات فوراً للجميع.
+            </div>
+
+            <div className="panel" style={{ marginBottom: 16, background: '#f8faf8' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                <span>رقم الحجز:</span>
+                <strong className="num">{lockSession.booking.bookingCode}</strong>
+              </div>
+              <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 6 }}>
+                <span>الإجمالي قبل الخصم:</span>
+                <span className="num">{lockSession.pricing.subtotal} ر.س</span>
+              </div>
+              <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 6 }}>
+                <span>الخصم ({lockSession.pricing.discountPercentage}%):</span>
+                <span className="num">-{lockSession.pricing.discountAmount} ر.س</span>
+              </div>
+              <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 8, fontSize: '1.1rem' }}>
+                <strong>المبلغ المستحق:</strong>
+                <strong className="num" style={{ color: 'var(--turf-deep)' }}>
+                  {lockSession.pricing.totalAmount} ر.س
+                </strong>
+              </div>
+            </div>
+
+            <form onSubmit={handleConfirmPayment}>
+              <div className="field">
+                <label>وسيلة الدفع الإلكتروني</label>
+                <select
+                  className="select"
+                  value={paymentMethod}
+                  onChange={(e) => setPaymentMethod(e.target.value as PaymentMethod)}
+                >
+                  <option value="MADA">بطاقة مدى (MADA)</option>
+                  <option value="CARD">بطاقة ائتمان (Visa / MasterCard)</option>
+                  <option value="QR_PAY">مسح QR الدفع البنكي</option>
+                </select>
+              </div>
+              <div className="field">
+                <label>اسم صاحب البطاقة</label>
+                <input
+                  className="input"
+                  value={cardHolderName}
+                  onChange={(e) => setCardHolderName(e.target.value)}
+                  required
+                />
+              </div>
+
+              <div style={{ display: 'flex', gap: 10, marginTop: 18 }}>
+                <button type="submit" className="btn btn-primary" style={{ flex: 1 }} disabled={actionBusy}>
+                  <ShieldCheck size={16} />
+                  {actionBusy ? 'جاري تفويض الدفع...' : 'تأكيد الدفع وإصدار التذكرة'}
+                </button>
+                <button type="button" className="btn btn-outline" onClick={handleReleaseLock} disabled={actionBusy}>
+                  إلغاء وفك القفل
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* TX-03 Weekly Recurring Modal */}
+      {showRecurring && (
+        <div className="modal-backdrop">
+          <div className="modal-card">
+            <h2 style={{ marginBottom: 10 }}>تثبيت اشتراك أسبوعي دوري (FR-05 / TX-03)</h2>
+            <p style={{ color: 'var(--ink-muted)', marginTop: 0 }}>
+              ثبّت نفس اليوم والساعة لمدة 4 أسابيع متتالية دفعة واحدة مع خصم شهري ({Number(pitch.monthlyDisc)}%).
+            </p>
+            <form onSubmit={handleRecurringSubmit}>
+              <div className="field">
+                <label>تاريخ أول أسبوع</label>
+                <input
+                  type="date"
+                  className="input num"
+                  value={date}
+                  onChange={(e) => setDate(e.target.value)}
+                  required
+                />
+              </div>
+              <div className="field">
+                <label>الساعة الثابتة</label>
+                <select className="select num" value={recStartTime} onChange={(e) => setRecStartTime(e.target.value)}>
+                  {['16:00', '17:00', '18:00', '19:00', '20:00', '21:00', '22:00'].map((h) => (
+                    <option key={h} value={h}>{h}</option>
+                  ))}
+                </select>
+              </div>
+              <div className="field">
+                <label>عدد الأسابيع</label>
+                <input
+                  type="number"
+                  min={2}
+                  max={8}
+                  className="input num"
+                  value={recWeeks}
+                  onChange={(e) => setRecWeeks(Number(e.target.value))}
+                />
+              </div>
+              <div className="field">
+                <label>وسيلة الدفع</label>
+                <select
+                  className="select"
+                  value={paymentMethod}
+                  onChange={(e) => setPaymentMethod(e.target.value as PaymentMethod)}
+                >
+                  <option value="MADA">مدى (MADA)</option>
+                  <option value="CARD">بطاقة ائتمان</option>
+                  <option value="QR_PAY">QR الدفع البنكي</option>
+                </select>
+              </div>
+              <div style={{ display: 'flex', gap: 10 }}>
+                <button type="submit" className="btn btn-primary" style={{ flex: 1 }} disabled={actionBusy}>
+                  {actionBusy ? 'جاري التثبيت...' : 'تأكيد الاشتراك الشهري'}
+                </button>
+                <button type="button" className="btn btn-outline" onClick={() => setShowRecurring(false)}>
+                  إغلاق
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
