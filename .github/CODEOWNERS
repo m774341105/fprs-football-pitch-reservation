@@ -1,0 +1,25 @@
+# FPRS Code Ownership & Review Routing (Team Leader Governance)
+# Replace placeholder handles below with each member's actual GitHub username
+
+# Team Leader — Architecture, Auth, Users, Database, CI/CD
+/backend/prisma/                        @m774341105
+/backend/src/common/                    @m774341105
+/backend/src/modules/auth/              @m774341105
+/backend/src/modules/users/             @m774341105
+/.github/                               @m774341105
+
+# Hussein Habib — Bookings ACID Engine, Teams & Tests
+/backend/src/modules/bookings/          @hussein-habib
+/backend/src/modules/teams/             @hussein-habib
+/backend/test/                          @hussein-habib
+
+# Ammar Al-Muhallal — Pitches, Maintenance, Reviews, Dashboard & Docs
+/backend/src/modules/pitches/           @ammar-almuhallal
+/backend/src/modules/maintenance/       @ammar-almuhallal
+/backend/src/modules/reviews/           @ammar-almuhallal
+/backend/src/modules/dashboard/         @ammar-almuhallal
+/docs/                                  @ammar-almuhallal
+
+# Amjad Al-Qanawi — React Frontend & UI Prototype
+/frontend/                              @amjad-alqanawi
+/docs/prototype/                        @amjad-alqanawi
