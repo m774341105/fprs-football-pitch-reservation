@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1420 920" width="1420" height="920" style="background:#F8FAFC; font-family:'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;">
+  <defs>
+    <filter id="shadow" x="-5%" y="-5%" width="110%" height="115%">
+      <feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="#0F172A" flood-opacity="0.08"/>
+    </filter>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#1E3A8A"/>
+    </marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#059669"/>
+    </marker>
+  </defs>
+
+  <rect x="40" y="24" width="1340" height="70" rx="10" fill="#1E3A8A" filter="url(#shadow)"/>
+  <text x="68" y="55" fill="#FFFFFF" font-size="19" font-weight="bold">Sequence Diagram 2 — Multi-Slot Atomic Lock (TX-01) + Payment &amp; QR Pass (TX-02)</text>
+  <text x="68" y="78" fill="#93C5FD" font-size="12.5">ACID Concurrency Prevention &amp; HMAC-SHA256 Ticketing — Team: مهند الترجمي، حسين حبيب، عمار المهلل، أمجد القنوي</text>
+
+  <!-- Lifelines -->
+  <g font-size="13" font-weight="bold" text-anchor="middle">
+    <rect x="50" y="120" width="180" height="44" rx="8" fill="#059669"/>
+    <text x="140" y="147" fill="#FFFFFF">Player (React UI)</text>
+    <line x1="140" y1="164" x2="140" y2="870" stroke="#94A3B8" stroke-width="2" stroke-dasharray="6,4"/>
+
+    <rect x="310" y="120" width="210" height="44" rx="8" fill="#1D4ED8"/>
+    <text x="415" y="147" fill="#FFFFFF">BookingsController</text>
+    <line x1="415" y1="164" x2="415" y2="870" stroke="#94A3B8" stroke-width="2" stroke-dasharray="6,4"/>
+
+    <rect x="600" y="120" width="230" height="44" rx="8" fill="#7C3AED"/>
+    <text x="715" y="147" fill="#FFFFFF">BookingsService + Rules</text>
+    <line x1="715" y1="164" x2="715" y2="870" stroke="#94A3B8" stroke-width="2" stroke-dasharray="6,4"/>
+
+    <rect x="910" y="120" width="200" height="44" rx="8" fill="#0F172A"/>
+    <text x="1010" y="147" fill="#FFFFFF">PostgreSQL (Prisma)</text>
+    <line x1="1010" y1="164" x2="1010" y2="870" stroke="#94A3B8" stroke-width="2" stroke-dasharray="6,4"/>
+
+    <rect x="1180" y="120" width="180" height="44" rx="8" fill="#D97706"/>
+    <text x="1270" y="147" fill="#FFFFFF">Payment / HMAC</text>
+    <line x1="1270" y1="164" x2="1270" y2="870" stroke="#94A3B8" stroke-width="2" stroke-dasharray="6,4"/>
+  </g>
+
+  <!-- Phase 1: TX-01 -->
+  <rect x="95" y="185" width="960" height="275" rx="8" fill="#FFFBEB" fill-opacity="0.55" stroke="#D97706" stroke-width="1.8"/>
+  <rect x="95" y="185" width="275" height="24" rx="4" fill="#FEF3C7"/>
+  <text x="232" y="201" fill="#92400E" font-size="11.5" font-weight="bold" text-anchor="middle">TX-01: 5-Minute Atomic Multi-Slot Lock</text>
+
+  <line x1="140" y1="238" x2="410" y2="238" stroke="#1E3A8A" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="275" y="229" fill="#1E293B" font-size="11.5" font-weight="bold" text-anchor="middle">1. POST /api/bookings/lock { pitchId, slotIds:[101,102] }</text>
+
+  <line x1="415" y1="274" x2="710" y2="274" stroke="#1E3A8A" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="562" y="265" fill="#1E293B" font-size="11.5" text-anchor="middle">2. lockMultiSlots(userId, dto)</text>
+
+  <line x1="715" y1="312" x2="1005" y2="312" stroke="#1E3A8A" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="860" y="303" fill="#1E293B" font-size="11" font-weight="bold" text-anchor="middle">3. BEGIN REPEATABLE READ + SELECT ... FOR UPDATE</text>
+
+  <line x1="715" y1="352" x2="1005" y2="352" stroke="#1E3A8A" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="860" y="343" fill="#1E293B" font-size="11" text-anchor="middle">4. Validate consecutive + UPDATE LOCKED (now+5m) + INSERT PENDING</text>
+
+  <line x1="1010" y1="392" x2="720" y2="392" stroke="#059669" stroke-width="2" stroke-dasharray="5,3" marker-end="url(#arrow-green)"/>
+  <text x="865" y="383" fill="#065F46" font-size="11" text-anchor="middle">5. COMMIT (or ROLLBACK → 409 Conflict if any slot taken)</text>
+
+  <line x1="715" y1="432" x2="145" y2="432" stroke="#059669" stroke-width="2" stroke-dasharray="5,3" marker-end="url(#arrow-green)"/>
+  <text x="430" y="423" fill="#065F46" font-size="11.5" font-weight="bold" text-anchor="middle">6. 201 Created { booking, pricing (10% disc), lockExpiresAt (300s timer) }</text>
+
+  <!-- Phase 2: TX-02 -->
+  <rect x="95" y="485" width="1220" height="350" rx="8" fill="#ECFDF5" fill-opacity="0.5" stroke="#059669" stroke-width="1.8"/>
+  <rect x="95" y="485" width="320" height="24" rx="4" fill="#D1FAE5"/>
+  <text x="255" y="501" fill="#065F46" font-size="11.5" font-weight="bold" text-anchor="middle">TX-02: Payment Confirmation &amp; HMAC QR Ticket</text>
+
+  <line x1="140" y1="544" x2="410" y2="544" stroke="#1E3A8A" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="275" y="535" fill="#1E293B" font-size="11.5" font-weight="bold" text-anchor="middle">7. POST /api/bookings/:id/pay { paymentMethod: MADA }</text>
+
+  <line x1="415" y1="582" x2="710" y2="582" stroke="#1E3A8A" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="562" y="573" fill="#1E293B" font-size="11.5" text-anchor="middle">8. confirmPayment(bookingId, userId, dto)</text>
+
+  <line x1="715" y1="620" x2="1005" y2="620" stroke="#1E3A8A" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="860" y="611" fill="#1E293B" font-size="11" text-anchor="middle">9. Verify PENDING &amp; now &lt; lock_expires_at (else 409 + release)</text>
+
+  <line x1="715" y1="664" x2="1265" y2="664" stroke="#1E3A8A" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="990" y="655" fill="#1E293B" font-size="11.5" text-anchor="middle">10. Authorize Payment + Sign QR Token (HMAC-SHA256)</text>
+
+  <line x1="1270" y1="704" x2="720" y2="704" stroke="#059669" stroke-width="2" stroke-dasharray="5,3" marker-end="url(#arrow-green)"/>
+  <text x="995" y="695" fill="#065F46" font-size="11.5" text-anchor="middle">11. Paid Reference + Signed qrTokenEncrypted</text>
+
+  <line x1="715" y1="748" x2="1005" y2="748" stroke="#1E3A8A" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="860" y="739" fill="#1E293B" font-size="11" font-weight="bold" text-anchor="middle">12. INSERT payment + UPDATE BOOKED/CONFIRMED + INSERT match_passes</text>
+
+  <line x1="715" y1="802" x2="145" y2="802" stroke="#059669" stroke-width="2.5" stroke-dasharray="5,3" marker-end="url(#arrow-green)"/>
+  <text x="430" y="793" fill="#065F46" font-size="12" font-weight="bold" text-anchor="middle">13. 200 OK { confirmedBooking, receipt, QR Match Pass }</text>
+</svg>

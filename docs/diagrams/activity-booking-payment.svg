@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1320 1040" width="1320" height="1040" style="background:#F8FAFC; font-family:'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;">
+  <defs>
+    <filter id="shadow" x="-5%" y="-5%" width="110%" height="115%">
+      <feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="#0F172A" flood-opacity="0.08"/>
+    </filter>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#334155"/>
+    </marker>
+  </defs>
+
+  <rect x="40" y="24" width="1240" height="70" rx="10" fill="#1E3A8A" filter="url(#shadow)"/>
+  <text x="68" y="55" fill="#FFFFFF" font-size="19" font-weight="bold">Activity Diagram 1 — Multi-Slot Atomic Booking, 5-Min Lock &amp; Payment (FR-04 / FR-06)</text>
+  <text x="68" y="78" fill="#93C5FD" font-size="12.5">Swimlanes: Player | FPRS Backend &amp; PostgreSQL | Payment Gateway — Team: مهند الترجمي، حسين حبيب، عمار المهلل، أمجد القنوي</text>
+
+  <!-- Swimlane Columns -->
+  <rect x="40" y="115" width="400" height="880" rx="8" fill="#FFFFFF" stroke="#CBD5E1"/>
+  <rect x="40" y="115" width="400" height="40" rx="8" fill="#EFF6FF"/>
+  <text x="240" y="140" fill="#1E3A8A" font-size="14" font-weight="bold" text-anchor="middle">اللاعب (Player)</text>
+
+  <rect x="460" y="115" width="460" height="880" rx="8" fill="#FFFFFF" stroke="#CBD5E1"/>
+  <rect x="460" y="115" width="460" height="40" rx="8" fill="#ECFDF5"/>
+  <text x="690" y="140" fill="#065F46" font-size="14" font-weight="bold" text-anchor="middle">خادم النظام وقاعدة البيانات (NestJS + PostgreSQL)</text>
+
+  <rect x="940" y="115" width="340" height="880" rx="8" fill="#FFFFFF" stroke="#CBD5E1"/>
+  <rect x="940" y="115" width="340" height="40" rx="8" fill="#FAF5FF"/>
+  <text x="1110" y="140" fill="#5B21B6" font-size="14" font-weight="bold" text-anchor="middle">بوابة الدفع الإلكتروني (Payment Gateway)</text>
+
+  <!-- Start Node -->
+  <circle cx="240" cy="190" r="14" fill="#0F172A"/>
+  <line x1="240" y1="204" x2="240" y2="235" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- Activity 1 -->
+  <rect x="90" y="238" width="300" height="52" rx="12" fill="#EFF6FF" stroke="#2563EB" stroke-width="1.8"/>
+  <text x="240" y="261" fill="#1E3A8A" font-size="12.5" font-weight="bold" text-anchor="middle">البحث عن ملعب وتحديد ساعات متتالية</text>
+  <text x="240" y="279" fill="#475569" font-size="11" text-anchor="middle">(1 to 4 consecutive slots)</text>
+
+  <path d="M 390 264 L 510 264" fill="none" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- Activity 2: TX-01 Lock -->
+  <rect x="515" y="232" width="350" height="64" rx="12" fill="#ECFDF5" stroke="#059669" stroke-width="1.8"/>
+  <text x="690" y="257" fill="#065F46" font-size="12.5" font-weight="bold" text-anchor="middle">TX-01: بدء معاملة REPEATABLE READ</text>
+  <text x="690" y="278" fill="#334155" font-size="11" text-anchor="middle">SELECT ... FOR UPDATE + فحص توافر كل الساعات</text>
+
+  <line x1="690" y1="296" x2="690" y2="335" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- Decision 1: Available? -->
+  <polygon points="690,340 770,385 690,430 610,385" fill="#FEF3C7" stroke="#D97706" stroke-width="2"/>
+  <text x="690" y="382" fill="#92400E" font-size="11.5" font-weight="bold" text-anchor="middle">كل الساعات</text>
+  <text x="690" y="398" fill="#92400E" font-size="11.5" font-weight="bold" text-anchor="middle">متاحة ومتتالية؟</text>
+
+  <!-- No branch -->
+  <path d="M 610 385 L 395 385" fill="none" stroke="#DC2626" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="510" y="376" fill="#DC2626" font-size="11" font-weight="bold">لا (تعارض / Rollback)</text>
+  <rect x="90" y="358" width="300" height="54" rx="12" fill="#FEF2F2" stroke="#DC2626" stroke-width="1.8"/>
+  <text x="240" y="382" fill="#991B1B" font-size="12" font-weight="bold" text-anchor="middle">عرض خطأ 409 وتحديث الجدول فوراً</text>
+  <text x="240" y="400" fill="#7F1D1D" font-size="10.5" text-anchor="middle">إحدى الساعات لم تعد متاحة</text>
+
+  <!-- Yes branch -->
+  <line x1="690" y1="430" x2="690" y2="475" stroke="#059669" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="725" y="458" fill="#059669" font-size="11" font-weight="bold">نعم</text>
+
+  <rect x="515" y="478" width="350" height="62" rx="12" fill="#FFFBEB" stroke="#D97706" stroke-width="1.8"/>
+  <text x="690" y="502" fill="#92400E" font-size="12.5" font-weight="bold" text-anchor="middle">قفل جميع الساعات معاً لمدة 5 دقائق</text>
+  <text x="690" y="523" fill="#78350F" font-size="11" text-anchor="middle">status=LOCKED + إنشاء Booking (PENDING)</text>
+
+  <path d="M 515 509 L 395 509" fill="none" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- Activity 3: Player checkout -->
+  <rect x="90" y="482" width="300" height="54" rx="12" fill="#EFF6FF" stroke="#2563EB" stroke-width="1.8"/>
+  <text x="240" y="505" fill="#1E3A8A" font-size="12.5" font-weight="bold" text-anchor="middle">مراجعة المبلغ والعداد (05:00)</text>
+  <text x="240" y="523" fill="#475569" font-size="11" text-anchor="middle">اختيار مدى/بطاقة وتأكيد الدفع</text>
+
+  <path d="M 240 536 L 240 590 L 975 590" fill="none" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- Payment Gateway -->
+  <rect x="980" y="560" width="260" height="60" rx="12" fill="#FAF5FF" stroke="#7C3AED" stroke-width="1.8"/>
+  <text x="1110" y="586" fill="#5B21B6" font-size="12.5" font-weight="bold" text-anchor="middle">تفويض العملية المالية</text>
+  <text x="1110" y="605" fill="#475569" font-size="11" text-anchor="middle">MADA / Credit Card / QR Pay</text>
+
+  <path d="M 1110 620 L 1110 685 L 775 685" fill="none" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- Decision 2: Paid within 5 mins? -->
+  <polygon points="690,640 775,685 690,730 605,685" fill="#FEF3C7" stroke="#D97706" stroke-width="2"/>
+  <text x="690" y="681" fill="#92400E" font-size="11" font-weight="bold" text-anchor="middle">نجح الدفع قبل</text>
+  <text x="690" y="698" fill="#92400E" font-size="11" font-weight="bold" text-anchor="middle">انتهاء 5 دقائق؟</text>
+
+  <!-- Timeout / Failure branch -->
+  <path d="M 605 685 L 395 685" fill="none" stroke="#DC2626" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="500" y="675" fill="#DC2626" font-size="11" font-weight="bold">لا (فشل / انتهت المهلة)</text>
+  <rect x="90" y="656" width="300" height="58" rx="12" fill="#FEF2F2" stroke="#DC2626" stroke-width="1.8"/>
+  <text x="240" y="680" fill="#991B1B" font-size="12" font-weight="bold" text-anchor="middle">فك القفل عن كل الساعات فوراً</text>
+  <text x="240" y="699" fill="#7F1D1D" font-size="10.5" text-anchor="middle">تعود AVAILABLE + إلغاء الحجز المعلق</text>
+
+  <!-- Success branch -->
+  <line x1="690" y1="730" x2="690" y2="780" stroke="#059669" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="720" y="760" fill="#059669" font-size="11" font-weight="bold">نعم</text>
+
+  <rect x="505" y="784" width="370" height="72" rx="12" fill="#ECFDF5" stroke="#059669" stroke-width="2"/>
+  <text x="690" y="809" fill="#065F46" font-size="12.5" font-weight="bold" text-anchor="middle">TX-02: تسجيل Payment + تحويل الساعات BOOKED</text>
+  <text x="690" y="830" fill="#334155" font-size="11" text-anchor="middle">توليد MatchPass بتوقيع HMAC-SHA256 + إشعار المالك</text>
+
+  <path d="M 505 820 L 395 820" fill="none" stroke="#059669" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <rect x="90" y="790" width="300" height="60" rx="12" fill="#D1FAE5" stroke="#059669" stroke-width="2"/>
+  <text x="240" y="815" fill="#065F46" font-size="12.5" font-weight="bold" text-anchor="middle">عرض تذكرة المباراة الرقمية (QR Pass)</text>
+  <text x="240" y="834" fill="#047857" font-size="11" text-anchor="middle">حفظ الإيصال والتذكرة في حساب اللاعب</text>
+
+  <!-- End Node -->
+  <line x1="240" y1="850" x2="240" y2="915" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
+  <circle cx="240" cy="935" r="16" fill="none" stroke="#0F172A" stroke-width="2.5"/>
+  <circle cx="240" cy="935" r="10" fill="#0F172A"/>
+</svg>

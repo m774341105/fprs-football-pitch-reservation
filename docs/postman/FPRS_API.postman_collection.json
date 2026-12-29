@@ -1,0 +1,316 @@
+{
+  "info": {
+    "name": "FPRS — Football Pitch Reservation System API",
+    "description": "Complete Postman collection for testing FPRS RESTful APIs including Success flows, Validation errors (400), Authentication errors (401), RBAC Authorization errors (403), and ACID Transactions (TX-01..TX-06).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:4000/api" },
+    { "key": "playerToken", "value": "" },
+    { "key": "ownerToken", "value": "" },
+    { "key": "adminToken", "value": "" },
+    { "key": "bookingId", "value": "1" },
+    { "key": "qrToken", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "1. Authentication & Security Tests",
+      "item": [
+        {
+          "name": "Health Check (200)",
+          "request": { "method": "GET", "url": "{{baseUrl}}/health" }
+        },
+        {
+          "name": "Register Player (FR-01) - 201",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/auth/register",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"سالم الدوسري\",\n  \"phone\": \"0559911223\",\n  \"email\": \"salem@fprs.sa\",\n  \"password\": \"StrongPass@123\",\n  \"role\": \"PLAYER\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Register Validation Failure (400 Bad Request)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/auth/register",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"\",\n  \"phone\": \"123\",\n  \"email\": \"invalid-email\",\n  \"password\": \"short\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Login as Player (Save playerToken)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "pm.collectionVariables.set('playerToken', json.accessToken);",
+                  "pm.test('No passwordHash exposed', () => pm.expect(json.user.passwordHash).to.be.undefined);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"player@fprs.sa\",\n  \"password\": \"Password@123\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Login as Pitch Owner (Save ownerToken)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "pm.collectionVariables.set('ownerToken', pm.response.json().accessToken);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"owner@fprs.sa\",\n  \"password\": \"Password@123\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Login as System Admin (Save adminToken)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "pm.collectionVariables.set('adminToken', pm.response.json().accessToken);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@fprs.sa\",\n  \"password\": \"Password@123\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Login Invalid Credentials (401 Unauthorized)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"player@fprs.sa\",\n  \"password\": \"WrongPass!\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Protected Endpoint Without Token (401 Unauthorized)",
+          "request": { "method": "GET", "url": "{{baseUrl}}/users" }
+        },
+        {
+          "name": "Admin Endpoint with Player Token (403 Forbidden RBAC)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{playerToken}}" }],
+            "url": "{{baseUrl}}/users"
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Pitches & Real-Time Availability (FR-02 / FR-03)",
+      "item": [
+        {
+          "name": "Search & Filter Approved Pitches",
+          "request": { "method": "GET", "url": "{{baseUrl}}/pitches?city=الرياض&surfaceType=ARTIFICIAL" }
+        },
+        {
+          "name": "Inspect Real-Time Slot Grid for Pitch #1",
+          "request": { "method": "GET", "url": "{{baseUrl}}/pitches/1/slots?date=2026-12-31" }
+        },
+        {
+          "name": "Create New Pitch (Owner)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{ownerToken}}" }
+            ],
+            "url": "{{baseUrl}}/pitches",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"ملعب الأبطال الرياضي\",\n  \"city\": \"الرياض\",\n  \"address\": \"حي النرجس\",\n  \"surfaceType\": \"ARTIFICIAL\",\n  \"pitchSize\": \"SEVEN_V_SEVEN\",\n  \"hourlyPrice\": 210,\n  \"openTime\": \"16:00\",\n  \"closeTime\": \"23:00\",\n  \"licenseNumber\": \"CR-RYD-2026-555\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Approve Pitch License (Admin - UC-10)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{adminToken}}" }
+            ],
+            "url": "{{baseUrl}}/pitches/4/approval",
+            "body": { "mode": "raw", "raw": "{\n  \"approvalStatus\": \"APPROVED\"\n}" }
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Bookings & ACID Transactions (TX-01..TX-06)",
+      "item": [
+        {
+          "name": "TX-01: Lock Multi-Slot Consecutive Hours (5 min)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{playerToken}}" }
+            ],
+            "url": "{{baseUrl}}/bookings/lock",
+            "body": { "mode": "raw", "raw": "{\n  \"pitchId\": 1,\n  \"slotIds\": [1, 2]\n}" }
+          }
+        },
+        {
+          "name": "TX-02: Confirm Payment & Issue HMAC QR Pass",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{playerToken}}" }
+            ],
+            "url": "{{baseUrl}}/bookings/{{bookingId}}/pay",
+            "body": { "mode": "raw", "raw": "{\n  \"paymentMethod\": \"MADA\",\n  \"cardHolderName\": \"حسين حبيب\"\n}" }
+          }
+        },
+        {
+          "name": "TX-03: Weekly Recurring Subscription (4 Weeks)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{playerToken}}" }
+            ],
+            "url": "{{baseUrl}}/bookings/recurring",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"pitchId\": 1,\n  \"startDate\": \"2027-01-02\",\n  \"startTime\": \"18:00\",\n  \"weeksCount\": 4,\n  \"paymentMethod\": \"MADA\"\n}"
+            }
+          }
+        },
+        {
+          "name": "TX-04: Owner Direct Offline Phone Booking",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{ownerToken}}" }
+            ],
+            "url": "{{baseUrl}}/bookings/offline",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"pitchId\": 1,\n  \"slotIds\": [3],\n  \"customerName\": \"أحمد سعيد\",\n  \"customerPhone\": \"0501234567\",\n  \"depositAmount\": 100\n}"
+            }
+          }
+        },
+        {
+          "name": "TX-05: Cancel Booking & Auto-Refund",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{playerToken}}" }
+            ],
+            "url": "{{baseUrl}}/bookings/{{bookingId}}/cancel",
+            "body": { "mode": "raw", "raw": "{\n  \"reason\": \"تغيير موعد المباراة\"\n}" }
+          }
+        },
+        {
+          "name": "TX-06: Owner QR Gate Check-In",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{ownerToken}}" }
+            ],
+            "url": "{{baseUrl}}/bookings/check-in",
+            "body": { "mode": "raw", "raw": "{\n  \"qrToken\": \"{{qrToken}}\"\n}" }
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Maintenance, Reviews, Users & Dashboard",
+      "item": [
+        {
+          "name": "Schedule Maintenance Blackout (Owner - FR-11)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{ownerToken}}" }
+            ],
+            "url": "{{baseUrl}}/maintenance",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"pitchId\": 1,\n  \"startDatetime\": \"2027-01-15T16:00:00.000Z\",\n  \"endDatetime\": \"2027-01-15T18:00:00.000Z\",\n  \"maintenanceReason\": \"صيانة العشب الصناعي\"\n}"
+            }
+          }
+        },
+        {
+          "name": "List Users (Admin Only)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": "{{baseUrl}}/users"
+          }
+        },
+        {
+          "name": "Deactivate User Account (Admin Only)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{adminToken}}" }
+            ],
+            "url": "{{baseUrl}}/users/5/status",
+            "body": { "mode": "raw", "raw": "{\n  \"isActive\": false\n}" }
+          }
+        },
+        {
+          "name": "Dashboard Summary (Real DB KPIs)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": "{{baseUrl}}/dashboard/summary"
+          }
+        }
+      ]
+    }
+  ]
+}

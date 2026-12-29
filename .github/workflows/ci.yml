@@ -1,0 +1,71 @@
+name: FPRS CI — Automated Checks, Tests & Build
+
+on:
+  pull_request:
+    branches: [dev, production]
+  push:
+    branches: [dev, production]
+
+jobs:
+  backend-ci:
+    name: Backend (NestJS + Prisma + Jest)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+          cache-dependency-path: backend/package.json
+
+      - name: Install backend dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Generate Prisma Client
+        run: npx prisma generate
+
+      - name: TypeScript typecheck
+        run: npm run typecheck
+
+      - name: Run automated Jest unit & integration tests
+        env:
+          JWT_SECRET: ci-test-jwt-secret
+          QR_HMAC_SECRET: ci-test-qr-secret
+        run: npm test -- --ci
+
+      - name: Build NestJS application
+        run: npm run build
+
+  frontend-ci:
+    name: Frontend (React + TypeScript + Vite)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+          cache-dependency-path: frontend/package.json
+
+      - name: Install frontend dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: TypeScript typecheck
+        run: npm run typecheck
+
+      - name: Build React production bundle
+        env:
+          VITE_API_BASE_URL: ${{ vars.VITE_API_BASE_URL || 'http://localhost:4000/api' }}
+        run: npm run build

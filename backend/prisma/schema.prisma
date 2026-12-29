@@ -1,0 +1,334 @@
+// Football Pitch Reservation System (FPRS) - Prisma Schema
+// PostgreSQL Relational Database matching ER1.svg & FPRS_Transactions_Specification.docx
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  PLAYER
+  OWNER
+  ADMIN
+}
+
+enum SurfaceType {
+  NATURAL
+  ARTIFICIAL
+}
+
+enum PitchSize {
+  FIVE_V_FIVE
+  SEVEN_V_SEVEN
+  ELEVEN_V_ELEVEN
+}
+
+enum ApprovalStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum SlotStatus {
+  AVAILABLE
+  LOCKED
+  BOOKED
+  SUBSCRIPTION
+  OFFLINE_BOOKED
+  MAINTENANCE
+}
+
+enum BookingType {
+  ONLINE
+  OFFLINE
+  RECURRING
+}
+
+enum BookingStatus {
+  PENDING
+  CONFIRMED
+  IN_PLAY
+  COMPLETED
+  CANCELLED
+}
+
+enum PaymentMethod {
+  MADA
+  CARD
+  QR_PAY
+  CASH
+}
+
+enum PaymentType {
+  FULL
+  DEPOSIT
+}
+
+enum PaymentStatus {
+  PENDING
+  PAID
+  FAILED
+  REFUNDED
+  PARTIALLY_REFUNDED
+}
+
+enum TicketStatus {
+  ACTIVE
+  USED
+  CANCELLED
+}
+
+enum CheckInStatus {
+  PENDING
+  ARRIVED
+  NO_SHOW
+}
+
+enum SubscriptionStatus {
+  ACTIVE
+  COMPLETED
+  CANCELLED
+}
+
+enum MaintenanceStatus {
+  SCHEDULED
+  IN_PROGRESS
+  COMPLETED
+  CANCELLED
+}
+
+model User {
+  id           Int      @id @default(autoincrement()) @map("user_id")
+  fullName     String   @map("full_name") @db.VarChar(100)
+  phone        String   @unique @db.VarChar(20)
+  email        String   @unique @db.VarChar(120)
+  passwordHash String   @map("password_hash") @db.VarChar(255)
+  role         UserRole @default(PLAYER)
+  isVerified   Boolean  @default(true) @map("is_verified")
+  isActive     Boolean  @default(true) @map("is_active")
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  // Relations
+  captainTeams        Team[]        @relation("TeamCaptain")
+  ownedPitches        Pitch[]       @relation("PitchOwner")
+  lockedSlots         TimeSlot[]    @relation("SlotLockedBy")
+  subscriptions       RecurringSub[]
+  bookings            Booking[]     @relation("PlayerBookings")
+  scannedPasses       MatchPass[]   @relation("PassScanner")
+  reviews             Review[]
+  createdMaintenances Maintenance[] @relation("MaintenanceCreator")
+
+  @@map("users")
+}
+
+model Team {
+  id            Int      @id @default(autoincrement()) @map("team_id")
+  captainUserId Int      @map("captain_user_id")
+  teamName      String   @map("team_name") @db.VarChar(100)
+  createdAt     DateTime @default(now()) @map("created_at")
+
+  captain       User           @relation("TeamCaptain", fields: [captainUserId], references: [id], onDelete: Cascade)
+  subscriptions RecurringSub[]
+
+  @@index([captainUserId])
+  @@map("teams")
+}
+
+model Pitch {
+  id             Int            @id @default(autoincrement()) @map("pitch_id")
+  ownerUserId    Int            @map("owner_user_id")
+  name           String         @db.VarChar(120)
+  city           String         @db.VarChar(80)
+  address        String         @db.VarChar(255)
+  description    String?        @db.Text
+  imageUrl       String?        @map("image_url") @db.VarChar(500)
+  amenities      String[]       @default([])
+  surfaceType    SurfaceType    @map("surface_type")
+  pitchSize      PitchSize      @map("pitch_size")
+  hourlyPrice    Decimal        @map("hourly_price") @db.Decimal(10, 2)
+  multiSlotDisc  Decimal        @default(10) @map("multi_slot_discount_pct") @db.Decimal(5, 2)
+  monthlyDisc    Decimal        @default(15) @map("monthly_discount_pct") @db.Decimal(5, 2)
+  openTime       String         @map("open_time") @db.VarChar(5) // "16:00"
+  closeTime      String         @map("close_time") @db.VarChar(5) // "23:00"
+  licenseNumber  String?        @map("license_number") @db.VarChar(60)
+  approvalStatus ApprovalStatus @default(PENDING) @map("approval_status")
+  isActive       Boolean        @default(true) @map("is_active")
+  createdAt      DateTime       @default(now()) @map("created_at")
+  updatedAt      DateTime       @updatedAt @map("updated_at")
+
+  owner         User           @relation("PitchOwner", fields: [ownerUserId], references: [id], onDelete: Cascade)
+  timeSlots     TimeSlot[]
+  subscriptions RecurringSub[]
+  bookings      Booking[]
+  reviews       Review[]
+  maintenances  Maintenance[]
+
+  @@index([city, approvalStatus, isActive])
+  @@index([ownerUserId])
+  @@map("pitches")
+}
+
+model TimeSlot {
+  id             Int        @id @default(autoincrement()) @map("slot_id")
+  pitchId        Int        @map("pitch_id")
+  slotDate       DateTime   @map("slot_date") @db.Date
+  startTime      String     @map("start_time") @db.VarChar(5) // "18:00"
+  endTime        String     @map("end_time") @db.VarChar(5)   // "19:00"
+  status         SlotStatus @default(AVAILABLE)
+  lockExpiresAt  DateTime?  @map("lock_expires_at")
+  lockedByUserId Int?       @map("locked_by_user_id")
+  createdAt      DateTime   @default(now()) @map("created_at")
+
+  pitch        Pitch         @relation(fields: [pitchId], references: [id], onDelete: Cascade)
+  lockedByUser User?         @relation("SlotLockedBy", fields: [lockedByUserId], references: [id], onDelete: SetNull)
+  bookingSlots BookingSlot[]
+
+  // Absolute DB-level prevention of duplicate pitch slots (NFR-S4)
+  @@unique([pitchId, slotDate, startTime], name: "uq_pitch_slot_time")
+  @@index([pitchId, slotDate, status])
+  @@map("time_slots")
+}
+
+model RecurringSub {
+  id                 Int                @id @default(autoincrement()) @map("subscription_id")
+  userId             Int                @map("user_id")
+  teamId             Int?               @map("team_id")
+  pitchId            Int                @map("pitch_id")
+  dayOfWeek          String             @map("day_of_week") @db.VarChar(15)
+  startTime          String             @map("start_time") @db.VarChar(5)
+  endTime            String             @map("end_time") @db.VarChar(5)
+  startDate          DateTime           @map("start_date") @db.Date
+  weeksCount         Int                @default(4) @map("weeks_count")
+  discountPercentage Decimal            @default(15) @map("discount_percentage") @db.Decimal(5, 2)
+  status             SubscriptionStatus @default(ACTIVE)
+  createdAt          DateTime           @default(now()) @map("created_at")
+
+  user     User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  team     Team?     @relation(fields: [teamId], references: [id], onDelete: SetNull)
+  pitch    Pitch     @relation(fields: [pitchId], references: [id], onDelete: Cascade)
+  bookings Booking[]
+
+  @@index([userId, pitchId])
+  @@map("recurring_subs")
+}
+
+model Booking {
+  id                   Int           @id @default(autoincrement()) @map("booking_id")
+  bookingCode          String        @unique @map("booking_code") @db.VarChar(30)
+  userId               Int?          @map("user_id")
+  pitchId              Int           @map("pitch_id")
+  subscriptionId       Int?          @map("subscription_id")
+  bookingType          BookingType   @default(ONLINE) @map("booking_type")
+  totalAmount          Decimal       @map("total_amount") @db.Decimal(10, 2)
+  paidAmount           Decimal       @default(0) @map("paid_amount") @db.Decimal(10, 2)
+  remainingAmount      Decimal       @default(0) @map("remaining_amount") @db.Decimal(10, 2)
+  bookingStatus        BookingStatus @default(PENDING) @map("booking_status")
+  cancellationReason   String?       @map("cancellation_reason") @db.Text
+  isArchived           Boolean       @default(false) @map("is_archived")
+  archivedAt           DateTime?     @map("archived_at")
+  offlineCustomerName  String?       @map("offline_customer_name") @db.VarChar(100)
+  offlineCustomerPhone String?       @map("offline_customer_phone") @db.VarChar(20)
+  createdAt            DateTime      @default(now()) @map("created_at")
+  updatedAt            DateTime      @updatedAt @map("updated_at")
+
+  user         User?         @relation("PlayerBookings", fields: [userId], references: [id], onDelete: SetNull)
+  pitch        Pitch         @relation(fields: [pitchId], references: [id], onDelete: Cascade)
+  subscription RecurringSub? @relation(fields: [subscriptionId], references: [id], onDelete: SetNull)
+  bookingSlots BookingSlot[]
+  payments     Payment[]
+  matchPass    MatchPass?
+  review       Review?
+
+  @@index([userId, bookingStatus])
+  @@index([pitchId, bookingStatus])
+  @@map("bookings")
+}
+
+model BookingSlot {
+  id               Int     @id @default(autoincrement()) @map("booking_slot_id")
+  bookingId        Int     @map("booking_id")
+  slotId           Int     @map("slot_id")
+  slotPriceApplied Decimal @map("slot_price_applied") @db.Decimal(10, 2)
+
+  booking Booking  @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  slot    TimeSlot @relation(fields: [slotId], references: [id], onDelete: Cascade)
+
+  @@unique([bookingId, slotId])
+  @@index([slotId])
+  @@map("booking_slots")
+}
+
+model Payment {
+  id                   Int           @id @default(autoincrement()) @map("payment_id")
+  bookingId            Int           @map("booking_id")
+  paymentMethod        PaymentMethod @map("payment_method")
+  amount               Decimal       @db.Decimal(10, 2)
+  paymentType          PaymentType   @default(FULL) @map("payment_type")
+  providerReference    String?       @map("provider_reference") @db.VarChar(100)
+  transactionReference String        @unique @map("transaction_reference") @db.VarChar(100)
+  status               PaymentStatus @default(PENDING)
+  paidAt               DateTime?     @map("paid_at")
+  refundAmount         Decimal       @default(0) @map("refund_amount") @db.Decimal(10, 2)
+  refundedAt           DateTime?     @map("refunded_at")
+  createdAt            DateTime      @default(now()) @map("created_at")
+
+  booking Booking @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+
+  @@index([bookingId, status])
+  @@map("payments")
+}
+
+model MatchPass {
+  id               Int           @id @default(autoincrement()) @map("pass_id")
+  bookingId        Int           @unique @map("booking_id")
+  qrTokenEncrypted String        @unique @map("qr_token_encrypted") @db.Text
+  status           TicketStatus  @default(ACTIVE)
+  checkInStatus    CheckInStatus @default(PENDING) @map("check_in_status")
+  checkedInAt      DateTime?     @map("checked_in_at")
+  scannedByUserId  Int?          @map("scanned_by_user_id")
+  createdAt        DateTime      @default(now()) @map("created_at")
+
+  booking       Booking @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  scannedByUser User?   @relation("PassScanner", fields: [scannedByUserId], references: [id], onDelete: SetNull)
+
+  @@map("match_passes")
+}
+
+model Review {
+  id           Int      @id @default(autoincrement()) @map("review_id")
+  bookingId    Int      @unique @map("booking_id")
+  playerUserId Int      @map("player_user_id")
+  pitchId      Int      @map("pitch_id")
+  rating       Int
+  comment      String?  @db.Text
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  booking Booking @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  player  User    @relation(fields: [playerUserId], references: [id], onDelete: Cascade)
+  pitch   Pitch   @relation(fields: [pitchId], references: [id], onDelete: Cascade)
+
+  @@index([pitchId])
+  @@map("reviews")
+}
+
+model Maintenance {
+  id                Int               @id @default(autoincrement()) @map("maintenance_id")
+  pitchId           Int               @map("pitch_id")
+  createdByUserId   Int               @map("created_by_user_id")
+  startDatetime     DateTime          @map("start_datetime")
+  endDatetime       DateTime          @map("end_datetime")
+  maintenanceReason String            @map("maintenance_reason") @db.Text
+  status            MaintenanceStatus @default(SCHEDULED)
+  createdAt         DateTime          @default(now()) @map("created_at")
+
+  pitch     Pitch @relation(fields: [pitchId], references: [id], onDelete: Cascade)
+  createdBy User  @relation("MaintenanceCreator", fields: [createdByUserId], references: [id], onDelete: Cascade)
+
+  @@index([pitchId, startDatetime, endDatetime])
+  @@map("maintenance")
+}

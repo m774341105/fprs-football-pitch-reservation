@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 860" width="1280" height="860" style="background:#F8FAFC; font-family:'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;">
+  <defs>
+    <filter id="shadow" x="-5%" y="-5%" width="110%" height="115%">
+      <feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="#0F172A" flood-opacity="0.08"/>
+    </filter>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#334155"/>
+    </marker>
+  </defs>
+
+  <rect x="40" y="24" width="1200" height="70" rx="10" fill="#1E3A8A" filter="url(#shadow)"/>
+  <text x="68" y="55" fill="#FFFFFF" font-size="19" font-weight="bold">Activity Diagram 2 — Owner Offline Booking (TX-04) &amp; Gate QR Check-In (TX-06)</text>
+  <text x="68" y="78" fill="#93C5FD" font-size="12.5">Pitch Owner Operations Workflow — Team: مهند الترجمي، حسين حبيب، عمار المهلل، أمجد القنوي</text>
+
+  <!-- Left Flow: Offline Booking -->
+  <rect x="40" y="120" width="580" height="690" rx="12" fill="#FFFFFF" stroke="#059669" stroke-width="2"/>
+  <rect x="40" y="120" width="580" height="40" rx="12" fill="#ECFDF5"/>
+  <text x="330" y="146" fill="#065F46" font-size="14" font-weight="bold" text-anchor="middle">مسار 1: الحجز اليدوي الهاتفي لمالك الملعب (FR-08 / TX-04)</text>
+
+  <circle cx="330" cy="195" r="12" fill="#0F172A"/>
+  <line x1="330" y1="207" x2="330" y2="238" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <rect x="130" y="242" width="400" height="52" rx="10" fill="#EFF6FF" stroke="#2563EB" stroke-width="1.8"/>
+  <text x="330" y="272" fill="#1E3A8A" font-size="12.5" font-weight="bold" text-anchor="middle">يختار المالك الساعة الشاغرة ويدخل بيانات الزبون والعربون</text>
+  <line x1="330" y1="294" x2="330" y2="332" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <rect x="130" y="336" width="400" height="56" rx="10" fill="#ECFDF5" stroke="#059669" stroke-width="1.8"/>
+  <text x="330" y="360" fill="#065F46" font-size="12" font-weight="bold" text-anchor="middle">قفل السطر FOR UPDATE والتحقق من ملكية الملعب</text>
+  <text x="330" y="379" fill="#334155" font-size="11" text-anchor="middle">هل الساعة ما زالت AVAILABLE ولم تُحجز أونلاين؟</text>
+  <line x1="330" y1="392" x2="330" y2="432" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <polygon points="330,436 420,480 330,524 240,480" fill="#FEF3C7" stroke="#D97706" stroke-width="2"/>
+  <text x="330" y="484" fill="#92400E" font-size="12" font-weight="bold" text-anchor="middle">متاحة؟</text>
+
+  <!-- Conflict -->
+  <path d="M 240 480 L 140 480 L 140 560" fill="none" stroke="#DC2626" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="190" y="470" fill="#DC2626" font-size="11" font-weight="bold">لا (حُجزت أونلاين)</text>
+  <rect x="60" y="564" width="210" height="60" rx="10" fill="#FEF2F2" stroke="#DC2626" stroke-width="1.8"/>
+  <text x="165" y="590" fill="#991B1B" font-size="11.5" font-weight="bold" text-anchor="middle">رفض (409) + Rollback</text>
+  <text x="165" y="608" fill="#7F1D1D" font-size="10.5" text-anchor="middle">تنبيه المالك باختيار ساعة بديلة</text>
+
+  <!-- Confirmed Offline -->
+  <path d="M 420 480 L 475 480 L 475 560" fill="none" stroke="#059669" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="455" y="470" fill="#059669" font-size="11" font-weight="bold">نعم</text>
+  <rect x="315" y="564" width="285" height="72" rx="10" fill="#D1FAE5" stroke="#059669" stroke-width="2"/>
+  <text x="457" y="590" fill="#065F46" font-size="12" font-weight="bold" text-anchor="middle">حجب الساعة OFFLINE_BOOKED فوراً</text>
+  <text x="457" y="610" fill="#047857" font-size="10.5" text-anchor="middle">إنشاء حجز OFFLINE + توثيق العربون CASH</text>
+
+  <line x1="457" y1="636" x2="457" y2="720" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
+  <circle cx="457" cy="740" r="15" fill="none" stroke="#0F172A" stroke-width="2.5"/>
+  <circle cx="457" cy="740" r="9" fill="#0F172A"/>
+
+  <!-- Right Flow: QR Gate Check-In -->
+  <rect x="660" y="120" width="580" height="690" rx="12" fill="#FFFFFF" stroke="#2563EB" stroke-width="2"/>
+  <rect x="660" y="120" width="580" height="40" rx="12" fill="#EFF6FF"/>
+  <text x="950" y="146" fill="#1E3A8A" font-size="14" font-weight="bold" text-anchor="middle">مسار 2: مسح تذكرة الـ QR عند البوابة (FR-07 / TX-06)</text>
+
+  <circle cx="950" cy="195" r="12" fill="#0F172A"/>
+  <line x1="950" y1="207" x2="950" y2="238" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <rect x="750" y="242" width="400" height="52" rx="10" fill="#EFF6FF" stroke="#2563EB" stroke-width="1.8"/>
+  <text x="950" y="272" fill="#1E3A8A" font-size="12.5" font-weight="bold" text-anchor="middle">يمسح مالك الملعب رمز QR الخاص باللاعب عند الوصول</text>
+  <line x1="950" y1="294" x2="950" y2="332" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <rect x="750" y="336" width="400" height="56" rx="10" fill="#FAF5FF" stroke="#7C3AED" stroke-width="1.8"/>
+  <text x="950" y="360" fill="#5B21B6" font-size="12" font-weight="bold" text-anchor="middle">التحقق من توقيع HMAC-SHA256 وملكية الملعب</text>
+  <text x="950" y="379" fill="#334155" font-size="11" text-anchor="middle">وفحص أن التذكرة بحالة ACTIVE ولم تُستخدم سابقاً</text>
+  <line x1="950" y1="392" x2="950" y2="432" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <polygon points="950,436 1040,480 950,524 860,480" fill="#FEF3C7" stroke="#D97706" stroke-width="2"/>
+  <text x="950" y="484" fill="#92400E" font-size="12" font-weight="bold" text-anchor="middle">تذكرة صالحة؟</text>
+
+  <!-- Invalid QR -->
+  <path d="M 860 480 L 775 480 L 775 560" fill="none" stroke="#DC2626" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="815" y="470" fill="#DC2626" font-size="11" font-weight="bold">لا (مزورة/مستخدمة)</text>
+  <rect x="680" y="564" width="215" height="60" rx="10" fill="#FEF2F2" stroke="#DC2626" stroke-width="1.8"/>
+  <text x="787" y="590" fill="#991B1B" font-size="11.5" font-weight="bold" text-anchor="middle">رفض الدخول (400 / 409)</text>
+  <text x="787" y="608" fill="#7F1D1D" font-size="10.5" text-anchor="middle">منع تكرار الدخول أو التزوير</text>
+
+  <!-- Valid QR -->
+  <path d="M 1040 480 L 1095 480 L 1095 560" fill="none" stroke="#059669" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="1075" y="470" fill="#059669" font-size="11" font-weight="bold">نعم</text>
+  <rect x="940" y="564" width="280" height="72" rx="10" fill="#D1FAE5" stroke="#059669" stroke-width="2"/>
+  <text x="1080" y="590" fill="#065F46" font-size="12" font-weight="bold" text-anchor="middle">تحديث التذكرة USED &amp; ARRIVED</text>
+  <text x="1080" y="610" fill="#047857" font-size="10.5" text-anchor="middle">تحويل الحجز إلى IN_PLAY وشاشة خضراء</text>
+
+  <line x1="1080" y1="636" x2="1080" y2="720" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
+  <circle cx="1080" cy="740" r="15" fill="none" stroke="#0F172A" stroke-width="2.5"/>
+  <circle cx="1080" cy="740" r="9" fill="#0F172A"/>
+</svg>
