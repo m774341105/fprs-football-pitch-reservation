@@ -1,0 +1,49 @@
+name: FPRS CD — Production Release & Deployment
+
+on:
+  push:
+    branches: [production]
+  workflow_dispatch:
+
+jobs:
+  verify-and-deploy:
+    name: Verify Release & Deploy Approved Production Build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout approved production branch
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Verify Backend Build & Tests
+        working-directory: backend
+        env:
+          JWT_SECRET: cd-verify-jwt-secret
+          QR_HMAC_SECRET: cd-verify-qr-secret
+        run: |
+          npm install --no-audit --no-fund
+          npx prisma generate
+          npm test -- --ci
+          npm run build
+
+      - name: Verify Frontend Build
+        working-directory: frontend
+        run: |
+          npm install --no-audit --no-fund
+          npm run build
+
+      - name: Trigger Backend Deployment Hook (Render)
+        if: ${{ secrets.RENDER_DEPLOY_HOOK_URL != '' }}
+        run: curl -fsSL -X POST "${{ secrets.RENDER_DEPLOY_HOOK_URL }}"
+
+      - name: Trigger Frontend Deployment Hook (Vercel)
+        if: ${{ secrets.VERCEL_DEPLOY_HOOK_URL != '' }}
+        run: curl -fsSL -X POST "${{ secrets.VERCEL_DEPLOY_HOOK_URL }}"
+
+      - name: Deployment Summary
+        run: |
+          echo "Production release verified cleanly." >> $GITHUB_STEP_SUMMARY
+          echo "Configure RENDER_DEPLOY_HOOK_URL and VERCEL_DEPLOY_HOOK_URL in GitHub Secrets to activate automatic live deploys." >> $GITHUB_STEP_SUMMARY
