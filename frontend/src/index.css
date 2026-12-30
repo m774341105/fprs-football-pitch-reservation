@@ -608,3 +608,49 @@ table.data-table th {
     grid-template-columns: 1fr;
   }
 }
+
+/* App Shell & Bilingual Stadium Footer (Added by Amjad Al-Qanawi) */
+.app-shell {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.site-footer {
+  background: var(--turf-deep);
+  color: rgba(255, 255, 255, 0.88);
+  border-top: 2px solid rgba(22, 163, 74, 0.45);
+  padding: 26px 0;
+  margin-top: 40px;
+}
+
+.footer-inner {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.footer-note {
+  margin: 4px 0 0;
+  font-size: 0.85rem;
+  color: rgba(255, 255, 255, 0.72);
+}
+
+.footer-links {
+  display: flex;
+  gap: 18px;
+  flex-wrap: wrap;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.footer-links a:hover {
+  color: #86efac;
+}
+
+.footer-team {
+  padding-top: 10px;
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+  font-size: 0.86rem;
+  color: rgba(255, 255, 255, 0.85);
+}
