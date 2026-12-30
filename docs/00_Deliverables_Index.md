@@ -1,6 +1,7 @@
 # فهرس التسليمات الرسمية للمشروع — مرتّب وفق القسم 15 من متطلبات المقرر
 ## نظام إدارة وحجز ملاعب كرة القدم — Football Pitch Reservation System (FPRS)
 
+> **دليل مطابقة متطلبات المقرر مع المشروع — المتطلب ← التنفيذ (PDF):** [`FPRS_Requirements_vs_Implementation_Guide.pdf`](../FPRS_Requirements_vs_Implementation_Guide.pdf)  
 > **التقرير الشامل الموحّد للمناقشة (PDF):** [`FPRS_Final_Project_Report.pdf`](../FPRS_Final_Project_Report.pdf)  
 > **رابط المستودع (GitHub):** https://github.com/m774341105/fprs-football-pitch-reservation  
 > **رابط التطبيق المنشور (GitHub Pages):** https://m774341105.github.io/fprs-football-pitch-reservation/
@@ -11,6 +12,7 @@
 
 | # | المتطلب الرسمي (القسم 15.1) | الملف المرتّب في المستودع | الحالة |
 | :-: | :--- | :--- | :-: |
+| 0 | دليل المطابقة المباشرة: المتطلب الرسمي ← المنفّذ في FPRS (الأقسام 1–21) | [`FPRS_Requirements_vs_Implementation_Guide.pdf`](../FPRS_Requirements_vs_Implementation_Guide.pdf) | ✅ |
 | 1 | التقرير الشامل الموحّد للمناقشة (PDF) | [`FPRS_Final_Project_Report.pdf`](../FPRS_Final_Project_Report.pdf) | ✅ |
 | 2 | مقترح المشروع (Project Proposal) | [`docs/01_Project_Proposal.md`](01_Project_Proposal.md) | ✅ |
 | 3 | وثيقة مواصفات المتطلبات (SRS — 10 أقسام) | [`docs/02_SRS_Complete.md`](02_SRS_Complete.md) + [`AMAR11.pdf`](../AMAR11.pdf) | ✅ |
