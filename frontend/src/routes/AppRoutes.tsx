@@ -1,6 +1,7 @@
 import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import { Navbar } from '../shared/components/Navbar';
 import { Footer } from '../shared/components/Footer';
+import { MobileBottomNav } from '../shared/components/MobileBottomNav';
 import { ProtectedRoute } from '../shared/components/ProtectedRoute';
 import { LoginPage } from '../features/auth/LoginPage';
 import { RegisterPage } from '../features/auth/RegisterPage';
@@ -87,6 +88,7 @@ export function AppRoutes() {
           </Routes>
         </main>
         <Footer />
+        <MobileBottomNav />
       </div>
     </BrowserRouter>
   );

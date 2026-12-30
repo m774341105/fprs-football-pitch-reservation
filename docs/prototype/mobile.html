@@ -1,0 +1,583 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>FPRS — النموذج الأولي الاحترافي لتطبيق الجوال (Mobile App UI/UX)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --night:#06281e; --deep:#0b3d2e; --signal:#059669; --bright:#10b981;
+      --soft:#ecfdf5; --chalk:#f3f6f4; --surface:#ffffff; --ink:#0b1914;
+      --muted:#5c736a; --line:#dfe8e3; --amber:#d97706; --crimson:#e11d48; --indigo:#4f46e5;
+    }
+    * { box-sizing:border-box; }
+    body {
+      margin:0; min-height:100vh;
+      font-family:'IBM Plex Sans Arabic','Plus Jakarta Sans',sans-serif;
+      background:radial-gradient(circle at 20% 15%, rgba(16,185,129,.22), transparent 45%),
+                 radial-gradient(circle at 85% 85%, rgba(5,150,105,.18), transparent 45%),
+                 #041812;
+      color:#fff;
+    }
+    h1,h2,h3,h4 { font-family:'Cairo',sans-serif; margin:0; line-height:1.25; }
+    .num { font-family:'Plus Jakarta Sans','IBM Plex Sans Arabic',sans-serif; font-variant-numeric:tabular-nums; }
+
+    /* Studio Showcase Layout */
+    .studio {
+      max-width:1280px; margin:0 auto; padding:28px 24px 48px;
+      display:grid; grid-template-columns:1fr 412px; gap:36px; align-items:start;
+    }
+    .side-panel { display:flex; flex-direction:column; gap:18px; padding-top:10px; }
+    .badge-studio { display:inline-flex; align-items:center; gap:8px; width:fit-content; background:rgba(16,185,129,.16); border:1px solid rgba(110,231,183,.35); color:#a7f3d0; padding:6px 14px; border-radius:999px; font-size:.82rem; font-weight:700; }
+    .side-panel h1 { font-size:clamp(1.7rem,2.8vw,2.45rem); color:#fff; }
+    .side-panel p { color:rgba(236,253,245,.78); margin:0; max-width:52ch; font-size:.96rem; }
+
+    .screen-nav-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:10px; }
+    .snav-btn {
+      text-align:start; padding:13px 15px; border-radius:14px; cursor:pointer;
+      background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.12);
+      color:#fff; font-family:inherit; transition:.15s;
+    }
+    .snav-btn:hover { background:rgba(255,255,255,.1); border-color:rgba(16,185,129,.5); }
+    .snav-btn.active { background:linear-gradient(135deg,rgba(16,185,129,.26),rgba(5,150,105,.18)); border-color:#34d399; box-shadow:0 6px 20px rgba(16,185,129,.16); }
+    .snav-btn strong { display:block; font-size:.94rem; margin-bottom:2px; }
+    .snav-btn span { font-size:.78rem; color:rgba(236,253,245,.72); }
+
+    .spec-box { background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.1); border-radius:16px; padding:16px 18px; font-size:.86rem; color:rgba(236,253,245,.82); }
+    .spec-box ul { margin:8px 0 0; padding-inline-start:18px; display:grid; gap:5px; }
+    .top-actions { display:flex; gap:10px; flex-wrap:wrap; }
+    .btn-ghost { display:inline-flex; align-items:center; gap:7px; padding:9px 15px; border-radius:10px; background:rgba(255,255,255,.09); border:1px solid rgba(255,255,255,.2); color:#fff; font-weight:700; font-size:.86rem; text-decoration:none; cursor:pointer; font-family:inherit; }
+    .btn-ghost:hover { background:rgba(255,255,255,.18); }
+
+    /* ==============================================================
+       iPhone 15 Pro Hardware Frame
+       ============================================================== */
+    .phone-wrap { position:sticky; top:20px; display:flex; justify-content:center; }
+    .iphone {
+      width:392px; height:812px; border-radius:52px; padding:12px;
+      background:linear-gradient(145deg,#2a3531,#0e1513 40%,#1d2723);
+      box-shadow:0 30px 80px rgba(0,0,0,.65), inset 0 0 0 2px rgba(255,255,255,.14);
+      position:relative;
+    }
+    .iphone-screen {
+      width:100%; height:100%; border-radius:41px; overflow:hidden;
+      background:var(--chalk); color:var(--ink);
+      display:flex; flex-direction:column; position:relative;
+    }
+
+    /* Status Bar + Dynamic Island */
+    .ios-status {
+      background:var(--night); color:#fff; padding:12px 22px 10px;
+      display:flex; justify-content:space-between; align-items:center;
+      font-size:.76rem; font-weight:700; position:relative; flex-shrink:0;
+    }
+    .island {
+      position:absolute; left:50%; top:9px; transform:translateX(-50%);
+      width:104px; height:26px; border-radius:999px; background:#000;
+    }
+
+    /* Scrollable App Viewport */
+    .app-scroll { flex:1; overflow-y:auto; padding-bottom:18px; scrollbar-width:none; }
+    .app-scroll::-webkit-scrollbar { display:none; }
+    .mscreen { display:none; }
+    .mscreen.active { display:block; }
+
+    /* App Header Block */
+    .m-hero {
+      background:linear-gradient(160deg,#041d15,var(--night),var(--deep));
+      color:#fff; padding:14px 18px 22px; border-radius:0 0 26px 26px;
+    }
+    .m-search {
+      margin-top:12px; background:#fff; color:var(--ink); border-radius:14px;
+      padding:10px 14px; display:flex; align-items:center; gap:8px; font-size:.86rem;
+      box-shadow:0 8px 20px rgba(0,0,0,.18);
+    }
+    .m-search input { border:none; outline:none; flex:1; font-family:inherit; font-size:.86rem; background:transparent; }
+
+    .chips-row { display:flex; gap:8px; overflow-x:auto; padding:14px 16px 6px; scrollbar-width:none; }
+    .chips-row::-webkit-scrollbar { display:none; }
+    .chip {
+      padding:7px 14px; border-radius:999px; font-size:.8rem; font-weight:700; white-space:nowrap;
+      background:#fff; border:1px solid var(--line); color:var(--ink); cursor:pointer;
+    }
+    .chip.active { background:var(--night); color:#fff; border-color:var(--night); }
+
+    /* Mobile Pitch Card */
+    .mpad { padding:12px 16px; }
+    .mpitch {
+      background:#fff; border:1px solid var(--line); border-radius:18px; overflow:hidden;
+      margin-bottom:14px; box-shadow:0 4px 14px rgba(6,40,30,.06); cursor:pointer;
+    }
+    .mpitch-img {
+      height:126px; padding:12px; display:flex; flex-direction:column; justify-content:space-between; color:#fff;
+      background:linear-gradient(135deg,#06281e,#0f5132 55%,#10b981);
+    }
+    .mglass { background:rgba(6,40,30,.72); backdrop-filter:blur(6px); padding:3px 9px; border-radius:999px; font-size:.72rem; font-weight:700; }
+    .mprice { background:#fff; color:var(--night); padding:4px 11px; border-radius:999px; font-size:.8rem; font-weight:800; width:fit-content; }
+    .mpitch-body { padding:12px 14px; }
+
+    /* Mobile Date Strip & 2-Column Slots */
+    .dates { display:flex; gap:8px; overflow-x:auto; padding:12px 16px 4px; scrollbar-width:none; }
+    .date-pill {
+      min-width:62px; padding:9px 8px; border-radius:14px; text-align:center;
+      background:#fff; border:1px solid var(--line); cursor:pointer;
+    }
+    .date-pill.active { background:var(--night); color:#fff; border-color:var(--night); }
+    .date-pill small { display:block; font-size:.7rem; opacity:.75; }
+    .date-pill strong { font-size:.95rem; }
+
+    .mslots { display:grid; grid-template-columns:1fr 1fr; gap:9px; padding:12px 16px; }
+    .mslot {
+      padding:12px 8px; border-radius:14px; text-align:center; font-weight:700; font-size:.82rem;
+      border:2px solid transparent; cursor:pointer; transition:.12s;
+    }
+    .ms-av { background:var(--soft); border-color:#86efac; color:var(--night); }
+    .ms-sel { background:linear-gradient(145deg,#06281e,#0f4d39); border-color:#10b981; color:#fff; }
+    .ms-lk { background:#fffbeb; border-color:#fde68a; color:#92400e; cursor:not-allowed; }
+    .ms-bk { background:#fff1f2; border-color:#fecdd3; color:#9f1239; cursor:not-allowed; }
+    .ms-sub { background:#eef2ff; border-color:#c7d2fe; color:#3730a3; cursor:not-allowed; }
+    .ms-mt { background:repeating-linear-gradient(-45deg,#f1f5f9,#f1f5f9 6px,#e2e8f0 6px,#e2e8f0 12px); border-color:#cbd5e1; color:#475569; cursor:not-allowed; }
+
+    .mcta-bar {
+      margin:6px 16px 0; background:linear-gradient(135deg,#06281e,#0b3d2e); color:#fff;
+      padding:14px; border-radius:16px; display:flex; justify-content:space-between; align-items:center; gap:10px;
+    }
+    .mbtn {
+      border:none; border-radius:11px; padding:10px 14px; font-weight:800; font-size:.84rem;
+      cursor:pointer; font-family:inherit;
+    }
+    .mbtn-green { background:linear-gradient(180deg,#10b981,#059669); color:#fff; }
+    .mbtn-red { background:var(--crimson); color:#fff; }
+    .mbtn-soft { background:var(--soft); color:var(--night); border:1px solid #a7f3d0; }
+
+    /* Payment Bottom Sheet Card */
+    .sheet {
+      margin:12px 14px; background:#fff; border-radius:22px; padding:18px;
+      border:1px solid var(--line); box-shadow:0 12px 28px rgba(6,40,30,.1);
+    }
+    .handle { width:40px; height:4px; border-radius:999px; background:#cbd5e1; margin:0 auto 12px; }
+    .countdown-strip {
+      background:#fffbeb; border:1px solid #fde68a; color:#92400e;
+      border-radius:12px; padding:10px 12px; display:flex; justify-content:space-between; align-items:center;
+      font-weight:700; font-size:.84rem; margin-bottom:14px;
+    }
+    .pay-opt {
+      display:flex; align-items:center; justify-content:space-between; padding:11px 12px;
+      border:1.5px solid var(--line); border-radius:12px; margin-bottom:8px; cursor:pointer; font-weight:700; font-size:.85rem;
+    }
+    .pay-opt.selected { border-color:var(--signal); background:var(--soft); }
+
+    /* Full Mobile Boarding Pass QR Ticket */
+    .pass-card {
+      margin:14px 16px; border-radius:22px; overflow:hidden; background:#fff;
+      border:1px solid #c5d6cd; box-shadow:0 12px 28px rgba(6,40,30,.12);
+    }
+    .pass-top { background:linear-gradient(150deg,#041d15,#0b3d2e); color:#fff; padding:18px; text-align:center; }
+    .pass-notch { position:relative; border-top:2px dashed #cbd5e1; margin:0 16px; }
+    .pass-qr { padding:20px; display:flex; flex-direction:column; align-items:center; gap:10px; }
+
+    /* Owner QR Scanner Viewfinder */
+    .scanner-box {
+      margin:14px 16px; border-radius:20px; background:#03150f; color:#fff; padding:18px; text-align:center;
+      border:1px solid rgba(16,185,129,.4); position:relative; overflow:hidden;
+    }
+    .scan-frame {
+      width:168px; height:168px; margin:12px auto; border:2px solid #34d399; border-radius:18px;
+      position:relative; display:grid; place-items:center; background:rgba(16,185,129,.08);
+    }
+    .scan-laser {
+      position:absolute; left:10px; right:10px; height:3px; background:#34d399;
+      box-shadow:0 0 12px #34d399; animation:laser 2s ease-in-out infinite;
+    }
+    @keyframes laser { 0%,100% { top:16px; } 50% { top:148px; } }
+
+    /* Admin 2x2 KPI Grid */
+    .mkpis { display:grid; grid-template-columns:1fr 1fr; gap:10px; padding:14px 16px 6px; }
+    .mkpi { background:#fff; border:1px solid var(--line); border-radius:14px; padding:12px; }
+    .mkpi span { font-size:.74rem; color:var(--muted); display:block; }
+    .mkpi strong { font-size:1.3rem; color:var(--ink); }
+
+    /* Native Mobile Bottom Tab Bar inside iPhone */
+    .m-bottom-nav {
+      background:rgba(6,40,30,.98); border-top:1px solid rgba(16,185,129,.3);
+      padding:8px 6px 14px; display:flex; justify-content:space-around; flex-shrink:0;
+    }
+    .mb-tab {
+      background:none; border:none; color:rgba(255,255,255,.62); font-family:inherit;
+      display:flex; flex-direction:column; align-items:center; gap:3px; font-size:.68rem; font-weight:700;
+      cursor:pointer; padding:4px 8px; border-radius:10px;
+    }
+    .mb-tab.active { color:#6ee7b7; background:rgba(16,185,129,.2); }
+    .home-bar { width:126px; height:4px; border-radius:999px; background:rgba(255,255,255,.35); margin:6px auto 0; }
+
+    @media (max-width:960px) {
+      .studio { grid-template-columns:1fr; justify-items:center; }
+    }
+    @media (max-width:440px) {
+      .studio { padding:0; }
+      .side-panel { display:none; }
+      .iphone { width:100vw; height:100vh; border-radius:0; padding:0; }
+      .iphone-screen { border-radius:0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="studio">
+    <!-- Left / Right Studio Controls & UX Rationale -->
+    <aside class="side-panel">
+      <span class="badge-studio">● تجربة جوال أصلية — Mobile-First UI/UX Prototype v2.0</span>
+      <h1>واجهات الجوال الاحترافية لمنصة ملاعبنا (FPRS)</h1>
+      <p>
+        تصميم تفاعلي كامل بقياس <strong>iPhone 15 Pro (392×812)</strong> يطبق مبادئ الوصول بالإبهام (Thumb-Zone)، شريط تنقل سفلي متكيف حسب الدور، قفل ذري مؤقت لـ 5 دقائق، تذكرة QR بسطوع عالٍ عند البوابة، وماسح QR لمالك الملعب.
+      </p>
+
+      <div class="top-actions">
+        <a class="btn-ghost" href="index.html">💻 التبديل إلى نسخة الويب (Desktop Prototype)</a>
+        <button class="btn-ghost" onclick="toggleDir()">🌐 تبديل الاتجاه (RTL / LTR)</button>
+      </div>
+
+      <div class="screen-nav-grid">
+        <button class="snav-btn active" onclick="openMobile('m-home', 0)">
+          <strong>1. استعراض الملاعب</strong>
+          <span>تصفية سريعة بالمدن وبطاقات الملاعب</span>
+        </button>
+        <button class="snav-btn" onclick="openMobile('m-slots', 1)">
+          <strong>2. جدول الحصص اللحظي</strong>
+          <span>شريط تواريخ أفقي + اختيار ساعات متتالية</span>
+        </button>
+        <button class="snav-btn" onclick="openMobile('m-pay', 2)">
+          <strong>3. القفل الذري والدفع</strong>
+          <span>Bottom Sheet + عداد 05:00 حي ومدى/Apple Pay</span>
+        </button>
+        <button class="snav-btn" onclick="openMobile('m-qr', 3)">
+          <strong>4. تذكرة الـ QR الرقمية</strong>
+          <span>بطاقة دخول مشفرة بـ HMAC-SHA256</span>
+        </button>
+        <button class="snav-btn" onclick="openMobile('m-owner', 4)">
+          <strong>5. تطبيق المالك (QR + أوفلاين)</strong>
+          <span>ماسح البوابة الحي + حجز هاتفي فوري</span>
+        </button>
+        <button class="snav-btn" onclick="openMobile('m-admin', 5)">
+          <strong>6. لوحة مدير النظام</strong>
+          <span>مؤشرات KPI واعتماد تراخيص الملاعب بلمسة</span>
+        </button>
+      </div>
+
+      <div class="spec-box">
+        <strong>مزايا تجربة المستخدم للجوال (مطابقة لـ NFR-U1 / NFR-U2 / NFR-U3):</strong>
+        <ul>
+          <li>إتمام الحجز للمستخدم المعتاد في أقل من <strong>45 ثانية</strong> بـ 3 لمسات فقط.</li>
+          <li>جميع أزرار التفاعل بارتفاع <strong>≥ 48px</strong> وتوافق كامل مع Safe Area وPWA Manifest.</li>
+          <li>نوافذ الدفع والحجز الأوفلاين تظهر كـ <strong>Bottom Sheets</strong> مريحة للاستخدام بيد واحدة.</li>
+          <li>فريق التطوير: <strong>مهند الترجمي • حسين حبيب • عمار المهلل • أمجد القنوي</strong>.</li>
+        </ul>
+      </div>
+    </aside>
+
+    <!-- Realistic Interactive iPhone 15 Pro Preview -->
+    <div class="phone-wrap">
+      <div class="iphone">
+        <div class="iphone-screen">
+          <div class="ios-status">
+            <span class="num">9:41</span>
+            <div class="island"></div>
+            <span class="num">5G ▮▮▮ 100%</span>
+          </div>
+
+          <div class="app-scroll">
+            <!-- SCREEN 1: HOME EXPLORE -->
+            <section id="m-home" class="mscreen active">
+              <div class="m-hero">
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                  <div>
+                    <div style="font-size:.76rem; color:#6ee7b7; font-weight:700;">أهلاً بك يا كابتن ⚽</div>
+                    <h2 style="color:#fff; font-size:1.25rem; margin-top:2px;">احجز ملعبك في 45 ثانية</h2>
+                  </div>
+                  <span class="mglass num">الرياض 📍</span>
+                </div>
+                <div class="m-search">
+                  <span>🔍</span>
+                  <input placeholder="ابحث عن ملعب أو حي..." oninput="filterMobileCity(this.value)" />
+                </div>
+              </div>
+
+              <div class="chips-row">
+                <button class="chip active" onclick="pickChip(this, '')">الكل</button>
+                <button class="chip" onclick="pickChip(this, 'الرياض')">الرياض</button>
+                <button class="chip" onclick="pickChip(this, 'جدة')">جدة</button>
+                <button class="chip" onclick="pickChip(this, 'سباعي')">سباعي 7×7</button>
+                <button class="chip" onclick="pickChip(this, 'دولي')">دولي 11×11</button>
+              </div>
+
+              <div class="mpad" id="m-pitch-list">
+                <div class="mpitch" data-tags="الرياض سباعي" onclick="openMobile('m-slots', 1)">
+                  <div class="mpitch-img">
+                    <div style="display:flex; justify-content:space-between;">
+                      <span class="mglass">سباعي 7×7 • عشب صناعي</span>
+                      <span class="mglass num">★ 4.9</span>
+                    </div>
+                    <span class="mprice num">220 ر.س / ساعة</span>
+                  </div>
+                  <div class="mpitch-body">
+                    <h3 style="font-size:1rem;">ملعب النخبة الدولي - الملقا</h3>
+                    <div style="font-size:.78rem; color:var(--muted); margin-top:3px;">الرياض • متاح 5 ساعات اليوم • خصم ساعتين 10%</div>
+                  </div>
+                </div>
+
+                <div class="mpitch" data-tags="جدة دولي" onclick="openMobile('m-slots', 1)">
+                  <div class="mpitch-img" style="background:linear-gradient(135deg,#042f2e,#0d9488);">
+                    <div style="display:flex; justify-content:space-between;">
+                      <span class="mglass">دولي 11×11 • عشب طبيعي</span>
+                      <span class="mglass num">★ 4.8</span>
+                    </div>
+                    <span class="mprice num">450 ر.س / ساعة</span>
+                  </div>
+                  <div class="mpitch-body">
+                    <h3 style="font-size:1rem;">ستاد الشاطئ الأخضر</h3>
+                    <div style="font-size:.78rem; color:var(--muted); margin-top:3px;">جدة، الكورنيش • مدرجات ومواقف • خصم شهري 18%</div>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <!-- SCREEN 2: LIVE SLOTS -->
+            <section id="m-slots" class="mscreen">
+              <div class="m-hero" style="padding-bottom:16px;">
+                <div style="font-size:.76rem; color:#6ee7b7; font-weight:700;">جدول الحصص اللحظي (FR-03 / FR-04)</div>
+                <h2 style="color:#fff; font-size:1.15rem; margin-top:2px;">ملعب النخبة الدولي - الملقا</h2>
+              </div>
+
+              <div class="dates">
+                <div class="date-pill active" onclick="pickDate(this)"><small>الأربعاء</small><strong class="num">30</strong></div>
+                <div class="date-pill" onclick="pickDate(this)"><small>الخميس</small><strong class="num">31</strong></div>
+                <div class="date-pill" onclick="pickDate(this)"><small>الجمعة</small><strong class="num">01</strong></div>
+                <div class="date-pill" onclick="pickDate(this)"><small>السبت</small><strong class="num">02</strong></div>
+                <div class="date-pill" onclick="pickDate(this)"><small>الأحد</small><strong class="num">03</strong></div>
+              </div>
+
+              <div class="mslots">
+                <div class="mslot ms-av" onclick="toggleMSlot(this)"><span class="num">16:00 – 17:00</span><br/><small>متاح</small></div>
+                <div class="mslot ms-bk"><span class="num">17:00 – 18:00</span><br/><small>محجوز</small></div>
+                <div class="mslot ms-sel" onclick="toggleMSlot(this)"><span class="num">18:00 – 19:00</span><br/><small>مختارة ✓</small></div>
+                <div class="mslot ms-sel" onclick="toggleMSlot(this)"><span class="num">19:00 – 20:00</span><br/><small>مختارة ✓</small></div>
+                <div class="mslot ms-lk"><span class="num">20:00 – 21:00</span><br/><small>مقفل 04:20</small></div>
+                <div class="mslot ms-sub"><span class="num">21:00 – 22:00</span><br/><small>اشتراك دوري</small></div>
+                <div class="mslot ms-mt"><span class="num">22:00 – 23:00</span><br/><small>صيانة</small></div>
+                <div class="mslot ms-av" onclick="toggleMSlot(this)"><span class="num">23:00 – 00:00</span><br/><small>متاح</small></div>
+              </div>
+
+              <div class="mcta-bar">
+                <div>
+                  <div id="m-slot-lbl" style="font-size:.74rem; color:#6ee7b7; font-weight:700;">ساعتان متتاليتان (خصم 10%)</div>
+                  <div id="m-slot-total" class="num" style="font-size:1.15rem; font-weight:800;">396.00 ر.س</div>
+                </div>
+                <button class="mbtn mbtn-green" onclick="openMobile('m-pay', 2); startMTimer();">قفل 5 دقائق والدفع</button>
+              </div>
+            </section>
+
+            <!-- SCREEN 3: 5-MIN ATOMIC PAYMENT SHEET -->
+            <section id="m-pay" class="mscreen">
+              <div class="m-hero" style="padding-bottom:16px;">
+                <div style="font-size:.76rem; color:#6ee7b7; font-weight:700;">TX-01 / TX-02 — القفل الذري والدفع</div>
+                <h2 style="color:#fff; font-size:1.15rem;">تأكيد الحجز الآمن</h2>
+              </div>
+
+              <div class="sheet">
+                <div class="handle"></div>
+                <div class="countdown-strip">
+                  <span>⏳ القفل الذري نشط</span>
+                  <span class="num" id="m-timer" style="font-size:1rem;">05:00</span>
+                </div>
+
+                <div style="font-size:.84rem; margin-bottom:12px; display:grid; gap:6px;">
+                  <div style="display:flex; justify-content:space-between;"><span>الملعب:</span><strong>ملعب النخبة الدولي</strong></div>
+                  <div style="display:flex; justify-content:space-between;"><span>الحصص:</span><strong class="num">18:00 – 20:00 (2h)</strong></div>
+                  <div style="display:flex; justify-content:space-between; color:var(--signal);"><span>خصم ساعتين+:</span><strong class="num">-44.00 ر.س</strong></div>
+                  <div style="display:flex; justify-content:space-between; font-size:1rem; padding-top:6px; border-top:1px solid var(--line);"><span>المبلغ المستحق:</span><strong class="num">396.00 ر.س</strong></div>
+                </div>
+
+                <div class="pay-opt selected" onclick="selectPay(this)"><span>💳 بطاقة مدى (MADA)</span><span>●</span></div>
+                <div class="pay-opt" onclick="selectPay(this)"><span> Apple Pay</span><span>○</span></div>
+                <div class="pay-opt" onclick="selectPay(this)"><span>📱 مسح QR البنكي</span><span>○</span></div>
+
+                <button class="mbtn mbtn-green" style="width:100%; margin-top:10px; padding:13px;" onclick="openMobile('m-qr', 3)">
+                  تأكيد الدفع وإصدار تذكرة QR
+                </button>
+              </div>
+            </section>
+
+            <!-- SCREEN 4: QR BOARDING PASS -->
+            <section id="m-qr" class="mscreen">
+              <div class="pass-card">
+                <div class="pass-top">
+                  <span class="mglass">✅ تم تأكيد الحجز (CONFIRMED)</span>
+                  <h2 style="color:#fff; font-size:1.15rem; margin:10px 0 4px;">ملعب النخبة الدولي - الملقا</h2>
+                  <div class="num" style="font-size:.82rem; opacity:.88;">الخميس 31 ديسمبر • 18:00 – 20:00</div>
+                </div>
+                <div class="pass-qr">
+                  <div style="font-size:.76rem; color:var(--signal); font-weight:700;">أبرز هذا الرمز عند بوابة الملعب</div>
+                  <svg viewBox="0 0 100 100" width="142" height="142">
+                    <rect width="100" height="100" fill="#fff"/>
+                    <rect x="6" y="6" width="26" height="26" fill="#06281e"/><rect x="11" y="11" width="16" height="16" fill="#fff"/><rect x="15" y="15" width="8" height="8" fill="#06281e"/>
+                    <rect x="68" y="6" width="26" height="26" fill="#06281e"/><rect x="73" y="11" width="16" height="16" fill="#fff"/><rect x="77" y="15" width="8" height="8" fill="#06281e"/>
+                    <rect x="6" y="68" width="26" height="26" fill="#06281e"/><rect x="11" y="73" width="16" height="16" fill="#fff"/><rect x="15" y="77" width="8" height="8" fill="#06281e"/>
+                    <rect x="40" y="12" width="8" height="12" fill="#06281e"/><rect x="52" y="18" width="8" height="14" fill="#06281e"/>
+                    <rect x="38" y="38" width="24" height="24" fill="#059669"/><rect x="45" y="45" width="10" height="10" fill="#fff"/>
+                    <rect x="68" y="44" width="12" height="10" fill="#06281e"/><rect x="82" y="56" width="10" height="16" fill="#06281e"/>
+                    <rect x="40" y="72" width="16" height="12" fill="#06281e"/><rect x="64" y="74" width="24" height="14" fill="#06281e"/>
+                  </svg>
+                  <strong class="num" style="font-size:.92rem; letter-spacing:.04em;">FPRS-2026-A9C4F1</strong>
+                  <span style="font-size:.72rem; color:var(--muted);">موقّعة بتشفير HMAC-SHA256 • غير قابلة للتكرار</span>
+                  <div style="display:flex; gap:8px; width:100%; margin-top:6px;">
+                    <button class="mbtn mbtn-soft" style="flex:1;" onclick="openMobile('m-owner', 4)">تجربة مسح البوابة</button>
+                    <button class="mbtn mbtn-red" style="flex:1;" onclick="alert('سياسة الاسترداد التلقائي (FR-10): >12 ساعة استرداد 100% — >4 ساعات استرداد 50%')">إلغاء الحجز</button>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <!-- SCREEN 5: OWNER GATE QR SCANNER & OFFLINE -->
+            <section id="m-owner" class="mscreen">
+              <div class="m-hero" style="padding-bottom:14px;">
+                <div style="font-size:.76rem; color:#6ee7b7; font-weight:700;">وضع مالك الملعب (Owner Mobile)</div>
+                <h2 style="color:#fff; font-size:1.15rem;">ماسح تذاكر البوابة والحجز الأوفلاين</h2>
+              </div>
+
+              <div class="scanner-box">
+                <div style="font-size:.82rem; color:#a7f3d0; font-weight:700;">وجّه الكاميرا نحو تذكرة QR الخاصة باللاعب (TX-06)</div>
+                <div class="scan-frame">
+                  <div class="scan-laser"></div>
+                  <span id="scan-status" style="font-size:.82rem; color:#6ee7b7; font-weight:700;">جاري انتظار الكود...</span>
+                </div>
+                <button class="mbtn mbtn-green" style="width:100%;" onclick="simulateGateScan()">محاكاة مسح تذكرة صالحة ✅</button>
+              </div>
+
+              <div class="sheet" style="margin-top:10px;">
+                <h4 style="margin-bottom:8px;">📞 حجز هاتفي سريع (Offline TX-04)</h4>
+                <div style="font-size:.8rem; color:var(--muted); margin-bottom:10px;">يحجب الساعة عن التطبيق العام خلال أقل من 500ms</div>
+                <input style="width:100%; padding:9px; border:1px solid var(--line); border-radius:10px; margin-bottom:8px; font-family:inherit;" value="أحمد سعيد — 0501234567" />
+                <button class="mbtn mbtn-green" style="width:100%;" onclick="alert('✅ تم تسجيل الحجز الأوفلاين وحجب الساعة 22:00 فوراً من التطبيق العام!')">تأكيد الحجز وحجب الساعة</button>
+              </div>
+            </section>
+
+            <!-- SCREEN 6: ADMIN MOBILE CONTROL -->
+            <section id="m-admin" class="mscreen">
+              <div class="m-hero" style="padding-bottom:14px;">
+                <div style="font-size:.76rem; color:#6ee7b7; font-weight:700;">مركز مدير النظام (Admin Mobile)</div>
+                <h2 style="color:#fff; font-size:1.15rem;">مؤشرات المنصة واعتماد الملاعب</h2>
+              </div>
+
+              <div class="mkpis">
+                <div class="mkpi"><span>المستخدمون</span><strong class="num">128</strong></div>
+                <div class="mkpi"><span>الملاعب المعتمدة</span><strong class="num">42</strong></div>
+                <div class="mkpi"><span>الحجوزات</span><strong class="num">316</strong></div>
+                <div class="mkpi"><span>الإيرادات (ر.س)</span><strong class="num">48.9K</strong></div>
+              </div>
+
+              <div class="sheet">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                  <strong>ملعب الساحل السباعي — الدمام</strong>
+                  <span id="approve-badge" style="background:#fffbeb; color:#92400e; padding:2px 9px; border-radius:999px; font-size:.72rem; font-weight:700;">بانتظار الاعتماد</span>
+                </div>
+                <div style="font-size:.8rem; color:var(--muted); margin-bottom:12px;">رقم الترخيص: <span class="num">CR-DMM-2026-088</span> • 190 ر.س/ساعة</div>
+                <div style="display:flex; gap:8px;">
+                  <button class="mbtn mbtn-green" style="flex:1;" onclick="setApproval('معتمد ✓', '#ecfdf5', '#065f46')">اعتماد الترخيص</button>
+                  <button class="mbtn mbtn-red" style="flex:1;" onclick="setApproval('مرفوض ✕', '#fff1f2', '#9f1239')">رفض</button>
+                </div>
+              </div>
+            </section>
+          </div>
+
+          <!-- Native Mobile Bottom Tab Bar -->
+          <div class="m-bottom-nav">
+            <button class="mb-tab active" onclick="openMobile('m-home', 0)"><span>🏟️</span><span>الملاعب</span></button>
+            <button class="mb-tab" onclick="openMobile('m-slots', 1)"><span>🗓️</span><span>الحصص</span></button>
+            <button class="mb-tab" onclick="openMobile('m-qr', 3)"><span>🎟️</span><span>تذكرتي</span></button>
+            <button class="mb-tab" onclick="openMobile('m-owner', 4)"><span>📷</span><span>المالك</span></button>
+            <button class="mb-tab" onclick="openMobile('m-admin', 5)"><span>🛡️</span><span>المدير</span></button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function openMobile(id, navIdx) {
+      document.querySelectorAll('.mscreen').forEach(s => s.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+      document.querySelectorAll('.snav-btn').forEach((b, i) => b.classList.toggle('active', i === navIdx));
+      const tabMap = { 'm-home': 0, 'm-slots': 1, 'm-pay': 1, 'm-qr': 2, 'm-owner': 3, 'm-admin': 4 };
+      document.querySelectorAll('.mb-tab').forEach((t, i) => t.classList.toggle('active', i === tabMap[id]));
+    }
+
+    function toggleDir() {
+      const html = document.documentElement;
+      html.dir = html.dir === 'rtl' ? 'ltr' : 'rtl';
+    }
+
+    function pickChip(btn, tag) {
+      document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+      btn.classList.add('active');
+      document.querySelectorAll('.mpitch').forEach(card => {
+        card.style.display = (!tag || card.dataset.tags.includes(tag)) ? 'block' : 'none';
+      });
+    }
+
+    function filterMobileCity(q) {
+      const v = q.trim();
+      document.querySelectorAll('.mpitch').forEach(card => {
+        card.style.display = (!v || card.textContent.includes(v)) ? 'block' : 'none';
+      });
+    }
+
+    function pickDate(el) {
+      document.querySelectorAll('.date-pill').forEach(d => d.classList.remove('active'));
+      el.classList.add('active');
+    }
+
+    function toggleMSlot(el) {
+      if (el.classList.contains('ms-sel')) {
+        el.classList.remove('ms-sel'); el.classList.add('ms-av');
+        el.querySelector('small').textContent = 'متاح';
+      } else {
+        el.classList.remove('ms-av'); el.classList.add('ms-sel');
+        el.querySelector('small').textContent = 'مختارة ✓';
+      }
+      const cnt = document.querySelectorAll('#m-slots .ms-sel').length;
+      const total = cnt * 220 * (cnt >= 2 ? 0.9 : 1);
+      document.getElementById('m-slot-lbl').textContent = cnt >= 2 ? `${cnt} ساعات متتالية (خصم 10%)` : `${cnt} ساعة مختارة`;
+      document.getElementById('m-slot-total').textContent = `${total.toFixed(2)} ر.س`;
+    }
+
+    let mTimer = null;
+    function startMTimer() {
+      if (mTimer) clearInterval(mTimer);
+      let secs = 300;
+      const el = document.getElementById('m-timer');
+      mTimer = setInterval(() => {
+        secs = Math.max(0, secs - 1);
+        el.textContent = `${String(Math.floor(secs / 60)).padStart(2, '0')}:${String(secs % 60).padStart(2, '0')}`;
+      }, 1000);
+    }
+
+    function selectPay(el) {
+      document.querySelectorAll('.pay-opt').forEach(p => { p.classList.remove('selected'); p.lastElementChild.textContent = '○'; });
+      el.classList.add('selected'); el.lastElementChild.textContent = '●';
+    }
+
+    function simulateGateScan() {
+      const s = document.getElementById('scan-status');
+      s.textContent = '✅ تذكرة صالحة! تم تسجيل الدخول (IN_PLAY)';
+      s.style.color = '#34d399';
+    }
+
+    function setApproval(txt, bg, fg) {
+      const b = document.getElementById('approve-badge');
+      b.textContent = txt; b.style.background = bg; b.style.color = fg;
+    }
+  </script>
+</body>
+</html>

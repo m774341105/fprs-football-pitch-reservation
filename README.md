@@ -49,7 +49,7 @@
 - **مخطط حالات الاستخدام:** [`USE CAASE.svg`](USE%20CAASE.svg)
 - **مخططات النشاط:** [`docs/diagrams/activity-booking-payment.svg`](docs/diagrams/activity-booking-payment.svg) و[`docs/diagrams/activity-offline-checkin.svg`](docs/diagrams/activity-offline-checkin.svg)
 - **مخططات التسلسل:** [`docs/diagrams/sequence-login-auth.svg`](docs/diagrams/sequence-login-auth.svg) و[`docs/diagrams/sequence-multi-slot-booking.svg`](docs/diagrams/sequence-multi-slot-booking.svg)
-- **النموذج الأولي التفاعلي للواجهة:** [`docs/prototype/index.html`](docs/prototype/index.html)
+- **النموذج الأولي التفاعلي للواجهة (Web & Mobile UI/UX):** [`docs/prototype/index.html`](docs/prototype/index.html) (ويب) • [`docs/prototype/mobile.html`](docs/prototype/mobile.html) (تطبيق الجوال التفاعلي)
 - **الوثائق الهندسية:** [`docs/01_Project_Proposal.md`](docs/01_Project_Proposal.md) • [`docs/02_SRS_Complete.md`](docs/02_SRS_Complete.md) • [`docs/03_Technical_Documentation.md`](docs/03_Technical_Documentation.md) • [`docs/05_Testing_Documentation.md`](docs/05_Testing_Documentation.md) • [`docs/06_Team_Workflow_and_Presentation_Guide.md`](docs/06_Team_Workflow_and_Presentation_Guide.md)
 
 ## 8. تعليمات التثبيت (Installation Instructions)
