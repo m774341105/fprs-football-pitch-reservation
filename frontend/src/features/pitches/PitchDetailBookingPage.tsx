@@ -1,6 +1,17 @@
 import React, { useEffect, useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
-import { Calendar, Clock, CreditCard, Lock, Repeat, ShieldCheck, Star } from 'lucide-react';
+import { Link, useNavigate, useParams } from 'react-router-dom';
+import {
+  ArrowRight,
+  Calendar,
+  CheckCircle2,
+  Clock,
+  CreditCard,
+  Lock,
+  MapPin,
+  Repeat,
+  ShieldCheck,
+  Star,
+} from 'lucide-react';
 import { apiClient, extractErrorMessage } from '../../shared/services/api';
 import { Booking, PaymentMethod, Pitch, TimeSlot } from '../../shared/types';
 import { useAuth } from '../../shared/hooks/useAuth';
@@ -37,13 +48,11 @@ export function PitchDetailBookingPage() {
   const [error, setError] = useState<string | null>(null);
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
 
-  // TX-01 / TX-02 Lock & Payment Modal
   const [lockSession, setLockSession] = useState<LockSession | null>(null);
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('MADA');
   const [cardHolderName, setCardHolderName] = useState('');
   const [actionBusy, setActionBusy] = useState(false);
 
-  // TX-03 Weekly Recurring Modal
   const [showRecurring, setShowRecurring] = useState(false);
   const [recStartTime, setRecStartTime] = useState('20:00');
   const [recWeeks, setRecWeeks] = useState(4);
@@ -192,7 +201,7 @@ export function PitchDetailBookingPage() {
   if (loading) {
     return (
       <div className="container page">
-        <div className="panel">جاري تحميل بيانات الملعب...</div>
+        <div className="skeleton-card" style={{ height: 220 }} />
       </div>
     );
   }
@@ -212,54 +221,104 @@ export function PitchDetailBookingPage() {
 
   return (
     <div className="container page">
+      <div style={{ marginBottom: 14 }}>
+        <Link to="/" className="btn btn-sm btn-outline">
+          <ArrowRight size={15} />
+          العودة إلى قائمة الملاعب
+        </Link>
+      </div>
+
       {error && <div className="alert alert-error">{error}</div>}
       {successMsg && <div className="alert alert-success">{successMsg}</div>}
 
-      <div className="panel" style={{ marginBottom: 20 }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: 16 }}>
-          <div>
-            <h1>{pitch.name}</h1>
-            <p style={{ color: 'var(--ink-muted)', margin: '6px 0 12px' }}>
-              {pitch.city} — {pitch.address}
-            </p>
-            <div className="meta-row">
-              <span className="tag">{t(pitch.pitchSize)}</span>
-              <span className="tag">
-                {pitch.surfaceType === 'NATURAL' ? t('natural') : t('artificial')}
+      {/* Venue Banner Card */}
+      <div className="panel" style={{ padding: 0, overflow: 'hidden', marginBottom: 22 }}>
+        <div style={{ position: 'relative', height: 220, background: 'var(--stadium-night)' }}>
+          <img
+            src={
+              pitch.imageUrl ||
+              'https://images.unsplash.com/photo-1529900748604-07564a03e7a6?auto=format&fit=crop&w=1200&q=80'
+            }
+            alt={pitch.name}
+            style={{ width: '100%', height: '100%', objectFit: 'cover', opacity: 0.72 }}
+          />
+          <div className="pitch-media-scrim" />
+          <div
+            style={{
+              position: 'absolute',
+              insetInline: 24,
+              bottom: 20,
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'flex-end',
+              flexWrap: 'wrap',
+              gap: 14,
+              color: '#fff',
+            }}
+          >
+            <div>
+              <span className="pitch-glass-chip" style={{ marginBottom: 8 }}>
+                <Star size={13} fill="#fbbf24" color="#fbbf24" />
+                {pitch.averageRating || 'جديد'} • {pitch.reviews?.length || 0} تقييم
               </span>
-              <span className="tag num">
-                خصم ساعتين+: {Number(pitch.multiSlotDisc)}%
-              </span>
-              <span className="tag num">
-                خصم الاشتراك الشهري: {Number(pitch.monthlyDisc)}%
-              </span>
+              <h1 style={{ color: '#fff', fontSize: 'clamp(1.4rem, 2.8vw, 2rem)' }}>{pitch.name}</h1>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 6, opacity: 0.9, fontSize: '0.92rem' }}>
+                <MapPin size={15} /> {pitch.city} — {pitch.address}
+              </div>
             </div>
-          </div>
-          <div style={{ textAlign: 'end' }}>
-            <div className="num" style={{ fontSize: '1.8rem', fontWeight: 800, color: 'var(--turf-deep)' }}>
-              {hourly} {t('sar')}
+
+            <div
+              style={{
+                background: 'rgba(255,255,255,0.96)',
+                color: 'var(--stadium-night)',
+                padding: '10px 18px',
+                borderRadius: 14,
+                textAlign: 'center',
+              }}
+            >
+              <div className="num" style={{ fontSize: '1.6rem', fontWeight: 800, lineHeight: 1 }}>
+                {hourly} {t('sar')}
+              </div>
+              <div style={{ fontSize: '0.78rem', fontWeight: 700, color: 'var(--ink-muted)' }}>
+                لكل ساعة
+              </div>
             </div>
-            <div style={{ color: 'var(--ink-muted)', fontSize: '0.88rem' }}>لكل ساعة</div>
           </div>
         </div>
-        {pitch.description && (
-          <p style={{ marginTop: 14, color: 'var(--ink-muted)' }}>{pitch.description}</p>
-        )}
+
+        <div style={{ padding: '18px 24px', display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12 }}>
+          <div className="meta-row">
+            <span className="tag">{t(pitch.pitchSize)}</span>
+            <span className="tag">
+              {pitch.surfaceType === 'NATURAL' ? t('natural') : t('artificial')}
+            </span>
+            <span className="tag-neutral num">خصم ساعتين+: {Number(pitch.multiSlotDisc)}%</span>
+            <span className="tag-neutral num">خصم الاشتراك الشهري: {Number(pitch.monthlyDisc)}%</span>
+            {pitch.amenities?.map((am) => (
+              <span key={am} className="tag-neutral">{am}</span>
+            ))}
+          </div>
+          {pitch.description && (
+            <p style={{ margin: '6px 0 0', color: 'var(--ink-muted)', width: '100%', fontSize: '0.92rem' }}>
+              {pitch.description}
+            </p>
+          )}
+        </div>
       </div>
 
-      {/* Real-time Availability Slot Grid (FR-03 & FR-04) */}
-      <div className="panel" style={{ marginBottom: 20 }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}>
+      {/* Tactical Real-Time Availability Grid */}
+      <div className="panel" style={{ marginBottom: 22 }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 14 }}>
           <div>
             <h2>جدول الحصص اللحظي (FR-03 / FR-04)</h2>
             <p style={{ margin: '4px 0 0', color: 'var(--ink-muted)', fontSize: '0.9rem' }}>
-              اختر ساعة واحدة أو عدة ساعات متتالية لقفلها ذرياً لمدة 5 دقائق أثناء الدفع.
+              اضغط على ساعة واحدة أو عدة ساعات متتالية لقفلها ذرياً لمدة 5 دقائق أثناء الدفع.
             </p>
           </div>
 
           <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
-            <label htmlFor="slot-date" style={{ fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-              <Calendar size={16} /> التاريخ:
+            <label htmlFor="slot-date" style={{ fontWeight: 700, display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+              <Calendar size={16} color="#059669" /> التاريخ:
             </label>
             <input
               id="slot-date"
@@ -272,14 +331,14 @@ export function PitchDetailBookingPage() {
             {user?.role === 'PLAYER' && (
               <button type="button" className="btn btn-outline" onClick={() => setShowRecurring(true)}>
                 <Repeat size={16} />
-                تثبيت اشتراك أسبوعي (FR-05)
+                اشتراك أسبوعي (FR-05)
               </button>
             )}
           </div>
         </div>
 
-        <div className="meta-row" style={{ marginTop: 14 }}>
-          <span className="badge badge-green">متاح</span>
+        <div className="meta-row" style={{ marginTop: 16 }}>
+          <span className="badge badge-green">متاح للحجز</span>
           <span className="badge badge-amber">قيد الدفع (مقفل 5 دقائق)</span>
           <span className="badge badge-red">محجوز / أوفلاين</span>
           <span className="badge badge-indigo">اشتراك دوري</span>
@@ -287,10 +346,10 @@ export function PitchDetailBookingPage() {
         </div>
 
         {slotsLoading ? (
-          <p style={{ padding: 20 }}>جاري تحديث الساعات من قاعدة البيانات...</p>
+          <p style={{ padding: 24, color: 'var(--ink-muted)' }}>جاري مزامنة الساعات من PostgreSQL...</p>
         ) : slots.length === 0 ? (
           <div className="alert alert-warning" style={{ marginTop: 16 }}>
-            لا توجد حصص مولدة لهذا التاريخ بعد. جرّب اختيار تاريخ آخر.
+            لا توجد حصص مولّدة لهذا التاريخ بعد. اختر تاريخاً آخر من التقويم.
           </div>
         ) : (
           <div className="slot-grid">
@@ -306,11 +365,11 @@ export function PitchDetailBookingPage() {
                   disabled={slot.status !== 'AVAILABLE'}
                   onClick={() => toggleSlot(slot)}
                 >
-                  <span className="num" style={{ fontWeight: 800, fontSize: '1.05rem' }}>
-                    <Clock size={14} style={{ verticalAlign: 'middle', marginInlineEnd: 4 }} />
-                    {slot.startTime} - {slot.endTime}
+                  <span className="num" style={{ fontWeight: 800, fontSize: '1.05rem', display: 'inline-flex', alignItems: 'center', gap: 5 }}>
+                    {isSelected ? <CheckCircle2 size={15} color="#34d399" /> : <Clock size={14} />}
+                    {slot.startTime} – {slot.endTime}
                   </span>
-                  <span style={{ fontSize: '0.8rem', fontWeight: 600 }}>
+                  <span style={{ fontSize: '0.78rem', fontWeight: 700, opacity: isSelected ? 0.95 : 0.85 }}>
                     {isSelected ? 'مختارة للحجز' : t(statusKey)}
                   </span>
                 </button>
@@ -320,99 +379,98 @@ export function PitchDetailBookingPage() {
         )}
 
         {selectedSlotIds.length > 0 && (
-          <div
-            style={{
-              display: 'flex',
-              justifyContent: 'space-between',
-              alignItems: 'center',
-              flexWrap: 'wrap',
-              gap: 14,
-              padding: 16,
-              borderRadius: 12,
-              background: 'var(--turf-soft)',
-              border: '1px solid #86efac',
-            }}
-          >
+          <div className="checkout-dock">
             <div>
-              <strong>الساعات المختارة: {selectedSlotIds.length} ساعة</strong>
-              <div className="num" style={{ fontSize: '0.92rem', color: 'var(--turf-deep)' }}>
-                الإجمالي التقديري: <strong>{estTotal.toFixed(2)} ر.س</strong>
-                {discPct > 0 && ` (يشمل خصم ساعتين+ بنسبة ${discPct}%)`}
+              <div style={{ fontSize: '0.84rem', color: '#6ee7b7', fontWeight: 700 }}>
+                ملخص الحجز المختار ({selectedSlotIds.length} ساعة متتالية)
+              </div>
+              <div className="num" style={{ fontSize: '1.35rem', fontWeight: 800, marginTop: 2 }}>
+                {estTotal.toFixed(2)} ر.س{' '}
+                {discPct > 0 && (
+                  <span style={{ fontSize: '0.85rem', fontWeight: 600, color: '#a7f3d0' }}>
+                    (وفرّت {discPct}% خصم ساعتين+)
+                  </span>
+                )}
               </div>
             </div>
             <button
               type="button"
               className="btn btn-primary"
+              style={{ padding: '12px 22px' }}
               disabled={actionBusy}
               onClick={handleAtomicLock}
             >
               <Lock size={16} />
-              {actionBusy ? 'جاري قفل الساعات...' : 'قفل الساعات لمدة 5 دقائق والمتابعة للدفع'}
+              {actionBusy ? 'جاري تطبيق القفل الذري...' : 'قفل الساعات 5 دقائق والمتابعة للدفع'}
             </button>
           </div>
         )}
       </div>
 
-      {/* Verified Reviews Section */}
+      {/* Verified Player Reviews */}
       <div className="panel">
-        <h3>تقييمات اللاعبين ({pitch.reviews?.length || 0})</h3>
+        <h3 style={{ marginBottom: 14 }}>تقييمات اللاعبين الموثّقة ({pitch.reviews?.length || 0})</h3>
         {!pitch.reviews || pitch.reviews.length === 0 ? (
-          <p style={{ color: 'var(--ink-muted)' }}>لا توجد تقييمات مسجلة لهذا الملعب حتى الآن.</p>
+          <p style={{ color: 'var(--ink-muted)', margin: 0 }}>لا توجد تقييمات مسجلة لهذا الملعب حتى الآن.</p>
         ) : (
-          <div style={{ display: 'grid', gap: 12, marginTop: 14 }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: 14 }}>
             {pitch.reviews.map((rev) => (
               <div
                 key={rev.id}
-                style={{ padding: 14, borderRadius: 10, border: '1px solid var(--line-subtle)' }}
+                style={{
+                  padding: 16,
+                  borderRadius: 12,
+                  background: 'var(--surface-subtle)',
+                  border: '1px solid var(--line-subtle)',
+                }}
               >
-                <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 6 }}>
                   <strong>{rev.player?.fullName || 'لاعب'}</strong>
-                  <span className="num" style={{ color: '#b45309', fontWeight: 700 }}>
-                    <Star size={14} fill="#f59e0b" color="#f59e0b" /> {rev.rating} / 5
+                  <span className="num badge badge-amber">
+                    <Star size={12} fill="#f59e0b" color="#f59e0b" /> {rev.rating} / 5
                   </span>
                 </div>
-                {rev.comment && <p style={{ margin: '6px 0 0', color: 'var(--ink-muted)' }}>{rev.comment}</p>}
+                {rev.comment && <p style={{ margin: 0, color: 'var(--ink-secondary)', fontSize: '0.9rem' }}>{rev.comment}</p>}
               </div>
             ))}
           </div>
         )}
       </div>
 
-      {/* TX-02 Payment Checkout Modal with Live 5-Min Countdown */}
+      {/* TX-02 Payment Checkout Modal */}
       {lockSession && (
         <div className="modal-backdrop">
           <div className="modal-card">
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
-              <h2>
-                <CreditCard size={20} style={{ verticalAlign: 'middle', marginInlineEnd: 8 }} />
-                تأكيد الدفع وإصدار تذكرة QR
+              <h2 style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: '1.25rem' }}>
+                <CreditCard size={20} color="#059669" />
+                إتمام الدفع وتوليد تذكرة QR
               </h2>
               <span className="badge badge-amber timer" style={{ fontSize: '1rem', padding: '6px 12px' }}>
-                مهلة القفل: {countdown.formatted}
+                {countdown.formatted}
               </span>
             </div>
 
             <div className="alert alert-warning">
-              جميع الساعات المختارة مقفلة مؤقتاً باسمك (Atomic Lock). إذا انتهى العداد أو ألغيت، تُفك
-              الساعات فوراً للجميع.
+              تم تطبيق القفل الذري (Atomic Lock) لمدة 5 دقائق. عند انتهاء العداد تُفك جميع الساعات فوراً.
             </div>
 
-            <div className="panel" style={{ marginBottom: 16, background: '#f8faf8' }}>
+            <div className="panel" style={{ marginBottom: 16, background: 'var(--surface-subtle)' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                <span>رقم الحجز:</span>
+                <span>كود الحجز:</span>
                 <strong className="num">{lockSession.booking.bookingCode}</strong>
               </div>
               <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 6 }}>
-                <span>الإجمالي قبل الخصم:</span>
+                <span>قبل الخصم:</span>
                 <span className="num">{lockSession.pricing.subtotal} ر.س</span>
               </div>
-              <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 6 }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 6, color: 'var(--turf-signal)' }}>
                 <span>الخصم ({lockSession.pricing.discountPercentage}%):</span>
                 <span className="num">-{lockSession.pricing.discountAmount} ر.س</span>
               </div>
-              <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 8, fontSize: '1.1rem' }}>
-                <strong>المبلغ المستحق:</strong>
-                <strong className="num" style={{ color: 'var(--turf-deep)' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 10, paddingTop: 10, borderTop: '1px solid var(--line-subtle)', fontSize: '1.15rem' }}>
+                <strong>الإجمالي المستحق:</strong>
+                <strong className="num" style={{ color: 'var(--stadium-night)' }}>
                   {lockSession.pricing.totalAmount} ر.س
                 </strong>
               </div>
@@ -444,7 +502,7 @@ export function PitchDetailBookingPage() {
               <div style={{ display: 'flex', gap: 10, marginTop: 18 }}>
                 <button type="submit" className="btn btn-primary" style={{ flex: 1 }} disabled={actionBusy}>
                   <ShieldCheck size={16} />
-                  {actionBusy ? 'جاري تفويض الدفع...' : 'تأكيد الدفع وإصدار التذكرة'}
+                  {actionBusy ? 'جاري التفويض...' : 'تأكيد الدفع وإصدار تذكرة QR'}
                 </button>
                 <button type="button" className="btn btn-outline" onClick={handleReleaseLock} disabled={actionBusy}>
                   إلغاء وفك القفل
@@ -459,47 +517,32 @@ export function PitchDetailBookingPage() {
       {showRecurring && (
         <div className="modal-backdrop">
           <div className="modal-card">
-            <h2 style={{ marginBottom: 10 }}>تثبيت اشتراك أسبوعي دوري (FR-05 / TX-03)</h2>
-            <p style={{ color: 'var(--ink-muted)', marginTop: 0 }}>
-              ثبّت نفس اليوم والساعة لمدة 4 أسابيع متتالية دفعة واحدة مع خصم شهري ({Number(pitch.monthlyDisc)}%).
+            <h2 style={{ marginBottom: 8 }}>تثبيت اشتراك أسبوعي دوري (TX-03)</h2>
+            <p style={{ color: 'var(--ink-muted)', marginTop: 0, fontSize: '0.9rem' }}>
+              ثبّت نفس اليوم والساعة لمدة 4 أسابيع متتالية دفعة واحدة بعزل SERIALIZABLE وخصم ({Number(pitch.monthlyDisc)}%).
             </p>
             <form onSubmit={handleRecurringSubmit}>
               <div className="field">
                 <label>تاريخ أول أسبوع</label>
-                <input
-                  type="date"
-                  className="input num"
-                  value={date}
-                  onChange={(e) => setDate(e.target.value)}
-                  required
-                />
+                <input type="date" className="input num" value={date} onChange={(e) => setDate(e.target.value)} required />
               </div>
-              <div className="field">
-                <label>الساعة الثابتة</label>
-                <select className="select num" value={recStartTime} onChange={(e) => setRecStartTime(e.target.value)}>
-                  {['16:00', '17:00', '18:00', '19:00', '20:00', '21:00', '22:00'].map((h) => (
-                    <option key={h} value={h}>{h}</option>
-                  ))}
-                </select>
-              </div>
-              <div className="field">
-                <label>عدد الأسابيع</label>
-                <input
-                  type="number"
-                  min={2}
-                  max={8}
-                  className="input num"
-                  value={recWeeks}
-                  onChange={(e) => setRecWeeks(Number(e.target.value))}
-                />
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
+                <div className="field">
+                  <label>الساعة الثابتة</label>
+                  <select className="select num" value={recStartTime} onChange={(e) => setRecStartTime(e.target.value)}>
+                    {['16:00', '17:00', '18:00', '19:00', '20:00', '21:00', '22:00'].map((h) => (
+                      <option key={h} value={h}>{h}</option>
+                    ))}
+                  </select>
+                </div>
+                <div className="field">
+                  <label>عدد الأسابيع</label>
+                  <input type="number" min={2} max={8} className="input num" value={recWeeks} onChange={(e) => setRecWeeks(Number(e.target.value))} />
+                </div>
               </div>
               <div className="field">
                 <label>وسيلة الدفع</label>
-                <select
-                  className="select"
-                  value={paymentMethod}
-                  onChange={(e) => setPaymentMethod(e.target.value as PaymentMethod)}
-                >
+                <select className="select" value={paymentMethod} onChange={(e) => setPaymentMethod(e.target.value as PaymentMethod)}>
                   <option value="MADA">مدى (MADA)</option>
                   <option value="CARD">بطاقة ائتمان</option>
                   <option value="QR_PAY">QR الدفع البنكي</option>
@@ -507,7 +550,7 @@ export function PitchDetailBookingPage() {
               </div>
               <div style={{ display: 'flex', gap: 10 }}>
                 <button type="submit" className="btn btn-primary" style={{ flex: 1 }} disabled={actionBusy}>
-                  {actionBusy ? 'جاري التثبيت...' : 'تأكيد الاشتراك الشهري'}
+                  {actionBusy ? 'جاري التثبيت...' : 'تأكيد الاشتراك وإصدار 4 تذاكر QR'}
                 </button>
                 <button type="button" className="btn btn-outline" onClick={() => setShowRecurring(false)}>
                   إغلاق

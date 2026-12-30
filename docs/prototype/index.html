@@ -3,144 +3,304 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>FPRS — النموذج الأولي التفاعلي لواجهة المستخدم (UI Prototype)</title>
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;800&family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap" rel="stylesheet" />
+  <title>FPRS — النموذج الأولي الاحترافي لواجهة المستخدم (UI Prototype v2.0)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
   <style>
-    :root { --turf:#0b3d2e; --bright:#16a34a; --bg:#f5f7f5; --ink:#0f172a; --muted:#475569; --line:#dbe4dd; }
+    :root {
+      --stadium-night:#06281e; --stadium-deep:#0b3d2e; --turf-signal:#059669; --turf-bright:#10b981;
+      --turf-soft:#ecfdf5; --turf-border:#a7f3d0; --chalk:#f4f7f5; --surface:#ffffff;
+      --ink:#0b1914; --muted:#5c736a; --line:#dfe8e3;
+      --amber:#d97706; --amber-soft:#fffbeb; --crimson:#e11d48; --crimson-soft:#fff1f2;
+      --indigo:#4f46e5; --indigo-soft:#eef2ff;
+    }
     * { box-sizing:border-box; }
-    body { margin:0; font-family:'IBM Plex Sans Arabic',sans-serif; background:var(--bg); color:var(--ink); }
-    header { background:var(--turf); color:#fff; padding:16px 24px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; }
-    header h1 { margin:0; font-family:'Cairo',sans-serif; font-size:1.25rem; }
-    .tabs { display:flex; gap:8px; flex-wrap:wrap; background:#fff; padding:12px 24px; border-bottom:1px solid var(--line); }
-    .tab { padding:8px 14px; border-radius:8px; border:1px solid var(--line); background:#fff; cursor:pointer; font-weight:600; }
-    .tab.active { background:var(--turf); color:#fff; border-color:var(--turf); }
-    main { max-width:1120px; margin:24px auto; padding:0 20px 60px; }
+    body { margin:0; background:var(--chalk); color:var(--ink); font-family:'IBM Plex Sans Arabic','Plus Jakarta Sans',sans-serif; line-height:1.6; }
+    h1,h2,h3 { font-family:'Cairo',sans-serif; margin:0; line-height:1.25; }
+    .num { font-family:'Plus Jakarta Sans','IBM Plex Sans Arabic',sans-serif; font-variant-numeric:tabular-nums; }
+
+    /* Top Floodlight Bar */
+    .topbar { background:var(--stadium-night); color:#fff; border-bottom:1px solid rgba(16,185,129,.35); position:sticky; top:0; z-index:40; }
+    .topbar-in { max-width:1200px; margin:0 auto; padding:14px 20px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; }
+    .brand { display:flex; align-items:center; gap:10px; font-family:'Cairo',sans-serif; font-weight:800; font-size:1.15rem; }
+    .brand-icon { width:36px; height:36px; border-radius:10px; background:linear-gradient(135deg,#10b981,#059669); display:grid; place-items:center; font-size:1.1rem; }
+    .pill { background:rgba(16,185,129,.18); border:1px solid rgba(110,231,183,.35); color:#a7f3d0; padding:4px 12px; border-radius:999px; font-size:.8rem; font-weight:700; }
+
+    /* Prototype Screen Switcher */
+    .switcher { background:#fff; border-bottom:1px solid var(--line); }
+    .switcher-in { max-width:1200px; margin:0 auto; padding:12px 20px; display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+    .tab { padding:8px 15px; border-radius:10px; border:1px solid var(--line); background:#fff; color:var(--ink); font-weight:700; font-size:.88rem; cursor:pointer; transition:.15s; }
+    .tab:hover { border-color:var(--turf-signal); background:var(--turf-soft); }
+    .tab.active { background:var(--stadium-night); color:#fff; border-color:var(--stadium-night); }
+
+    main { max-width:1200px; margin:24px auto 60px; padding:0 20px; }
     .screen { display:none; }
     .screen.active { display:block; }
-    .card { background:#fff; border:1px solid var(--line); border-radius:12px; padding:20px; margin-bottom:18px; }
-    .kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-bottom:18px; }
-    .kpi { background:#fff; border:1px solid var(--line); border-inline-start:4px solid var(--bright); border-radius:10px; padding:14px; }
-    .kpi strong { font-size:1.5rem; display:block; margin-top:4px; }
-    .slots { display:grid; grid-template-columns:repeat(auto-fill,minmax(125px,1fr)); gap:10px; margin:14px 0; }
-    .slot { padding:12px; border-radius:10px; text-align:center; font-weight:700; border:2px solid transparent; }
-    .s-av { background:#ecfdf5; border-color:#86efac; color:#0b3d2e; }
-    .s-sel { background:#0b3d2e; border-color:#16a34a; color:#fff; }
-    .s-lk { background:#fffbeb; border-color:#fcd34d; color:#92400e; }
-    .s-bk { background:#fef2f2; border-color:#fca5a5; color:#991b1b; }
-    .s-sub { background:#eef2ff; border-color:#a5b4fc; color:#312e81; }
-    .s-mt { background:#f1f5f9; border-color:#cbd5e1; color:#475569; }
-    .alert { padding:12px 16px; border-radius:8px; margin-bottom:12px; font-weight:600; }
-    .a-ok { background:#ecfdf5; color:#166534; border:1px solid #bbf7d0; }
-    .a-err { background:#fef2f2; color:#991b1b; border:1px solid #fecaca; }
-    .a-warn { background:#fffbeb; color:#92400e; border:1px solid #fde68a; }
-    .field { margin-bottom:12px; }
-    .field label { display:block; font-weight:600; margin-bottom:5px; }
-    .field input, .field select { width:100%; padding:10px; border:1px solid #cbd5e1; border-radius:8px; }
-    .btn { background:var(--bright); color:#fff; border:none; padding:10px 18px; border-radius:8px; font-weight:700; cursor:pointer; }
-    table { width:100%; border-collapse:collapse; }
-    th, td { padding:10px 12px; border-bottom:1px solid var(--line); text-align:start; }
-    th { background:#f8faf8; color:var(--muted); }
+
+    /* Hero */
+    .hero { position:relative; overflow:hidden; border-radius:22px; padding:34px 30px; color:#fff; margin-bottom:22px;
+      background:radial-gradient(ellipse 60% 80% at 15% 15%, rgba(16,185,129,.28), transparent 60%), linear-gradient(145deg,#041d15,#06281e,#0b3d2e);
+      border:1px solid rgba(16,185,129,.3); box-shadow:0 18px 40px rgba(6,40,30,.18); }
+    .hero svg { position:absolute; inset:0; width:100%; height:100%; opacity:.1; pointer-events:none; }
+    .hero-grid { position:relative; z-index:2; display:grid; grid-template-columns:1.5fr 1fr; gap:24px; align-items:center; }
+    .hero-stats { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; }
+    .hstat { background:rgba(255,255,255,.07); border:1px solid rgba(255,255,255,.14); border-radius:12px; padding:12px; text-align:center; }
+    .hstat strong { display:block; font-size:1.35rem; color:#6ee7b7; }
+    .hstat span { font-size:.76rem; color:rgba(255,255,255,.78); }
+
+    /* Cards & Panels */
+    .panel { background:#fff; border:1px solid var(--line); border-radius:16px; padding:22px; margin-bottom:20px; box-shadow:0 2px 8px rgba(6,40,30,.04); }
+    .kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:14px; margin-bottom:20px; }
+    .kpi { background:#fff; border:1px solid var(--line); border-radius:14px; padding:18px; display:flex; justify-content:space-between; align-items:start; }
+    .kpi strong { display:block; font-size:1.7rem; margin-top:4px; }
+    .kpi-badge { width:40px; height:40px; border-radius:11px; background:var(--turf-soft); color:var(--turf-signal); display:grid; place-items:center; font-size:1.1rem; }
+
+    /* Auth Split */
+    .auth-split { display:grid; grid-template-columns:1.05fr 1fr; background:#fff; border:1px solid var(--line); border-radius:22px; overflow:hidden; max-width:920px; margin:0 auto; box-shadow:0 12px 32px rgba(6,40,30,.09); }
+    .auth-left { background:linear-gradient(155deg,#041d15,#06281e,#0b3d2e); color:#fff; padding:34px; display:flex; flex-direction:column; justify-content:space-between; gap:18px; }
+    .auth-right { padding:34px; }
+    .field { margin-bottom:13px; }
+    .field label { display:block; font-weight:700; font-size:.85rem; margin-bottom:5px; color:#334a41; }
+    .field input, .field select { width:100%; padding:10px 12px; border:1px solid #c5d6cd; border-radius:10px; font-family:inherit; }
+    .btn { display:inline-flex; align-items:center; justify-content:center; gap:8px; padding:10px 18px; border-radius:10px; border:none; font-weight:700; cursor:pointer; font-family:inherit; }
+    .btn-primary { background:linear-gradient(180deg,#10b981,#059669); color:#fff; }
+    .btn-dark { background:var(--stadium-night); color:#fff; }
+    .btn-danger { background:var(--crimson); color:#fff; }
+
+    /* Interactive Slot Grid */
+    .slots { display:grid; grid-template-columns:repeat(auto-fill,minmax(145px,1fr)); gap:10px; margin:16px 0; }
+    .slot { padding:14px 10px; border-radius:14px; text-align:center; border:2px solid transparent; font-weight:700; cursor:pointer; transition:.15s; }
+    .s-av { background:var(--turf-soft); border-color:#86efac; color:var(--stadium-night); }
+    .s-av:hover { transform:translateY(-2px); border-color:var(--turf-signal); }
+    .s-sel { background:linear-gradient(145deg,#06281e,#104d3a); border-color:#10b981; color:#fff; box-shadow:0 8px 18px rgba(6,40,30,.25); }
+    .s-lk { background:var(--amber-soft); border-color:#fde68a; color:#92400e; cursor:not-allowed; }
+    .s-bk { background:var(--crimson-soft); border-color:#fecdd3; color:#9f1239; cursor:not-allowed; }
+    .s-sub { background:var(--indigo-soft); border-color:#c7d2fe; color:#3730a3; cursor:not-allowed; }
+    .s-mt { background:repeating-linear-gradient(-45deg,#f1f5f9,#f1f5f9 8px,#e2e8f0 8px,#e2e8f0 16px); border-color:#cbd5e1; color:#475569; cursor:not-allowed; }
+    .dock { background:linear-gradient(135deg,#06281e,#0b3d2e); color:#fff; border-radius:14px; padding:16px 20px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:14px; }
+
+    /* Boarding Pass QR Ticket */
+    .ticket { display:grid; grid-template-columns:1fr 205px; border:1px solid #c5d6cd; border-radius:18px; overflow:hidden; background:#fff; }
+    .ticket-main { padding:22px; }
+    .ticket-stub { background:linear-gradient(160deg,#06281e,#0b3d2e); color:#fff; padding:20px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px; border-inline-start:2px dashed rgba(110,231,183,.45); }
+    .qr-box { background:#fff; padding:10px; border-radius:12px; width:124px; height:124px; display:grid; place-items:center; }
+
+    /* Table & Alerts */
+    table { width:100%; border-collapse:collapse; font-size:.9rem; }
+    th,td { padding:12px; border-bottom:1px solid var(--line); text-align:start; }
+    th { background:#f8fbf9; color:var(--muted); font-size:.82rem; }
+    .badge { display:inline-block; padding:3px 10px; border-radius:999px; font-size:.76rem; font-weight:700; }
+    .b-green { background:var(--turf-soft); color:#065f46; }
+    .b-amber { background:var(--amber-soft); color:#92400e; }
+    .b-red { background:var(--crimson-soft); color:#9f1239; }
+    .b-ind { background:var(--indigo-soft); color:#3730a3; }
+    .alert { padding:13px 16px; border-radius:10px; margin-bottom:12px; font-weight:600; font-size:.9rem; }
+    .a-ok { background:var(--turf-soft); color:#065f46; border:1px solid var(--turf-border); }
+    .a-warn { background:var(--amber-soft); color:#92400e; border:1px solid #fde68a; }
+    .a-err { background:var(--crimson-soft); color:#9f1239; border:1px solid #fecdd3; }
+
+    @media (max-width:860px) {
+      .hero-grid, .auth-split, .ticket { grid-template-columns:1fr; }
+      .ticket-stub { border-inline-start:none; border-top:2px dashed rgba(110,231,183,.45); }
+    }
   </style>
 </head>
 <body>
-  <header>
-    <h1>النموذج الأولي لواجهة المستخدم — FPRS UI Prototype (Section 5.4)</h1>
-    <span>الفريق: مهند الترجمي • حسين حبيب • عمار المهلل • أمجد القنوي</span>
+  <header class="topbar">
+    <div class="topbar-in">
+      <div class="brand">
+        <span class="brand-icon">⚽</span>
+        <span>ملاعبنا FPRS — النموذج الأولي الاحترافي (UI Prototype v2.0)</span>
+      </div>
+      <span class="pill">الفريق: مهند الترجمي • حسين حبيب • عمار المهلل • أمجد القنوي</span>
+    </div>
   </header>
 
-  <nav class="tabs" aria-label="Prototype screens">
-    <button class="tab active" onclick="show('login', this)">1. صفحة تسجيل الدخول</button>
-    <button class="tab" onclick="show('dashboard', this)">2. لوحة التحكم الرئيسية</button>
-    <button class="tab" onclick="show('slots', this)">3. جدول الحصص والقفل (5 دقائق)</button>
-    <button class="tab" onclick="show('manage', this)">4. صفحات الإدارة (المستخدمين/الملاعب)</button>
-    <button class="tab" onclick="show('states', this)">5. حالات الاستجابة والأخطاء</button>
+  <nav class="switcher" aria-label="Prototype screens">
+    <div class="switcher-in">
+      <button class="tab active" onclick="show('explore', this)">1. الرئيسية وتصفية الملاعب</button>
+      <button class="tab" onclick="show('slots', this)">2. جدول الحصص التفاعلي (5 دقائق)</button>
+      <button class="tab" onclick="show('ticket', this)">3. تذكرة المباراة الرقمية (QR)</button>
+      <button class="tab" onclick="show('login', this)">4. تسجيل الدخول (Split Auth)</button>
+      <button class="tab" onclick="show('admin', this)">5. لوحة الإدارة والمالك</button>
+      <button class="tab" onclick="show('states', this)">6. حالات الاستجابة والأخطاء</button>
+    </div>
   </nav>
 
   <main>
-    <!-- 1. Login Page -->
-    <section id="login" class="screen active">
-      <div class="card" style="max-width:440px; margin:20px auto;">
-        <h2 style="margin-top:0;">تسجيل الدخول إلى منصة ملاعبنا (FPRS)</h2>
-        <div class="field"><label>البريد الإلكتروني</label><input type="email" value="player@fprs.sa" /></div>
-        <div class="field"><label>كلمة المرور</label><input type="password" value="Password@123" /></div>
-        <button class="btn" style="width:100%;">تسجيل الدخول (JWT Auth)</button>
-        <p style="font-size:0.86rem; color:var(--muted); margin-top:12px;">
-          هيكل التنقل يتغير ديناميكياً بعد الدخول حسب الدور: <strong>PLAYER</strong> (استعراض/حجوزاتي)، <strong>OWNER</strong> (لوحة المالك/ملاعبي/الجدول والأوفلاين والـ QR)، <strong>ADMIN</strong> (إدارة المستخدمين/اعتماد الملاعب).
-        </p>
-      </div>
-    </section>
-
-    <!-- 2. Main Dashboard -->
-    <section id="dashboard" class="screen">
-      <h2>لوحة التحكم الرئيسية (بيانات حقيقية من PostgreSQL)</h2>
-      <div class="kpis">
-        <div class="kpi"><span>إجمالي المستخدمين النشطين</span><strong>128</strong></div>
-        <div class="kpi"><span>الملاعب المعتمدة</span><strong>42</strong></div>
-        <div class="kpi"><span>حجوزات اليوم</span><strong>64</strong></div>
-        <div class="kpi"><span>صافي الإيرادات (ر.س)</span><strong>18,450</strong></div>
-      </div>
-      <div class="card">
-        <h3 style="margin-top:0;">أحدث الأنشطة والحجوزات</h3>
-        <table>
-          <thead><tr><th>الكود</th><th>الملعب</th><th>النوع</th><th>الحالة</th><th>المبلغ</th></tr></thead>
-          <tbody>
-            <tr><td>FPRS-2026-A9C1</td><td>ملعب النخبة الدولي - الملقا</td><td>أونلاين</td><td>مؤكد (QR نشط)</td><td>396 ر.س</td></tr>
-            <tr><td>FPRS-2026-B4D2</td><td>ملعب الكلاسيكو الخماسي</td><td>أوفلاين هاتفي</td><td>محجوز أوفلاين</td><td>150 ر.س</td></tr>
-            <tr><td>FPRS-2026-C7E9</td><td>ستاد الشاطئ الأخضر</td><td>اشتراك 4 أسابيع</td><td>اشتراك دوري</td><td>1,530 ر.س</td></tr>
-          </tbody>
-        </table>
-      </div>
-    </section>
-
-    <!-- 3. Real-Time Slot Grid & Form -->
-    <section id="slots" class="screen">
-      <div class="card">
-        <h2 style="margin-top:0;">ملعب النخبة الدولي — جدول الحصص اللحظي (FR-03 / FR-04)</h2>
-        <div class="slots">
-          <div class="slot s-av">16:00 - 17:00<br /><small>متاح</small></div>
-          <div class="slot s-bk">17:00 - 18:00<br /><small>محجوز</small></div>
-          <div class="slot s-sel">18:00 - 19:00<br /><small>مختارة ✓</small></div>
-          <div class="slot s-sel">19:00 - 20:00<br /><small>مختارة ✓</small></div>
-          <div class="slot s-lk">20:00 - 21:00<br /><small>مقفل 04:32</small></div>
-          <div class="slot s-sub">21:00 - 22:00<br /><small>اشتراك دوري</small></div>
-          <div class="slot s-mt">22:00 - 23:00<br /><small>صيانة</small></div>
+    <!-- 1. Stadium Hero & Explore -->
+    <section id="explore" class="screen active">
+      <div class="hero">
+        <svg viewBox="0 0 1200 320" preserveAspectRatio="xMidYMid slice">
+          <rect x="20" y="20" width="1160" height="280" fill="none" stroke="#fff" stroke-width="2.5" rx="8"/>
+          <line x1="600" y1="20" x2="600" y2="300" stroke="#fff" stroke-width="2.5"/>
+          <circle cx="600" cy="160" r="70" fill="none" stroke="#fff" stroke-width="2.5"/>
+          <rect x="20" y="80" width="140" height="160" fill="none" stroke="#fff" stroke-width="2.5"/>
+          <rect x="1040" y="80" width="140" height="160" fill="none" stroke="#fff" stroke-width="2.5"/>
+        </svg>
+        <div class="hero-grid">
+          <div>
+            <span class="pill">● مزامنة لحظية 100% — منع تضارب المواعيد</span>
+            <h1 style="margin:12px 0 8px; font-size:2rem; color:#fff;">احجز ملعب مباراتك القادمة في أقل من 60 ثانية</h1>
+            <p style="margin:0; opacity:.86;">منصة موحدة تربط اللاعبين وملاك الملاعب مع قفل ذري لـ 5 دقائق واشتراكات أسبوعية وتذاكر QR مشفرة.</p>
+          </div>
+          <div class="hero-stats">
+            <div class="hstat"><strong class="num">&lt; 60s</strong><span>سرعة الحجز</span></div>
+            <div class="hstat"><strong class="num">0%</strong><span>تضارب مواعيد</span></div>
+            <div class="hstat"><strong class="num">5 min</strong><span>قفل ذري آمن</span></div>
+          </div>
         </div>
-        <div class="alert a-warn">تم اختيار ساعتين متتاليتين (خصم 10% تلقائي) — الإجمالي: 396 ر.س • مهلة الدفع بعد القفل: 05:00</div>
-        <button class="btn">قفل الساعات لمدة 5 دقائق والمتابعة للدفع</button>
+      </div>
+
+      <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(310px,1fr)); gap:18px;">
+        <div class="panel" style="padding:0; overflow:hidden;">
+          <div style="height:150px; background:linear-gradient(135deg,#06281e,#10b981); padding:16px; display:flex; flex-direction:column; justify-content:space-between; color:#fff;">
+            <div style="display:flex; justify-content:space-between;"><span class="pill">سباعي 7×7</span><span class="pill num">★ 4.9</span></div>
+            <strong class="num" style="background:#fff; color:#06281e; padding:4px 12px; border-radius:999px; width:fit-content;">220 ر.س / ساعة</strong>
+          </div>
+          <div style="padding:18px;">
+            <h3>ملعب النخبة الدولي - الملقا</h3>
+            <p style="color:var(--muted); margin:6px 0 12px; font-size:.88rem;">الرياض — حي الملقا • عشب صناعي FIFA • خصم ساعتين 10%</p>
+            <button class="btn btn-dark" style="width:100%;" onclick="show('slots', document.querySelectorAll('.tab')[1])">فحص الساعات اللحظية والحجز</button>
+          </div>
+        </div>
+        <div class="panel" style="padding:0; overflow:hidden;">
+          <div style="height:150px; background:linear-gradient(135deg,#0b3d2e,#059669); padding:16px; display:flex; flex-direction:column; justify-content:space-between; color:#fff;">
+            <div style="display:flex; justify-content:space-between;"><span class="pill">دولي 11×11</span><span class="pill num">★ 4.8</span></div>
+            <strong class="num" style="background:#fff; color:#06281e; padding:4px 12px; border-radius:999px; width:fit-content;">450 ر.س / ساعة</strong>
+          </div>
+          <div style="padding:18px;">
+            <h3>ستاد الشاطئ الأخضر 11×11</h3>
+            <p style="color:var(--muted); margin:6px 0 12px; font-size:.88rem;">جدة — حي الشاطئ • عشب طبيعي • مدرجات ومواقف واسعة</p>
+            <button class="btn btn-dark" style="width:100%;" onclick="show('slots', document.querySelectorAll('.tab')[1])">فحص الساعات اللحظية والحجز</button>
+          </div>
+        </div>
       </div>
     </section>
 
-    <!-- 4. Management Pages & Forms -->
-    <section id="manage" class="screen">
-      <div class="card">
-        <h2 style="margin-top:0;">إدارة المستخدمين واعتماد الملاعب (Admin &amp; Owner Forms)</h2>
+    <!-- 2. Interactive Live Slot Grid -->
+    <section id="slots" class="screen">
+      <div class="panel">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+          <div>
+            <h2>جدول الحصص اللحظي التفاعلي — ملعب النخبة الدولي</h2>
+            <p style="margin:4px 0 0; color:var(--muted); font-size:.9rem;">جرّب الضغط على الساعات المتاحة باللون الأخضر لتجربة حساب خصم الساعتين وعداد الـ 5 دقائق!</p>
+          </div>
+          <span class="badge b-amber num" id="proto-timer" style="font-size:.95rem; padding:6px 14px;">مهلة القفل: 05:00</span>
+        </div>
+
+        <div class="slots">
+          <div class="slot s-av" data-price="220" onclick="toggleProtoSlot(this)"><span class="num">16:00 – 17:00</span><br/><small>متاح</small></div>
+          <div class="slot s-bk"><span class="num">17:00 – 18:00</span><br/><small>محجوز</small></div>
+          <div class="slot s-sel" data-price="220" onclick="toggleProtoSlot(this)"><span class="num">18:00 – 19:00</span><br/><small>مختارة ✓</small></div>
+          <div class="slot s-sel" data-price="220" onclick="toggleProtoSlot(this)"><span class="num">19:00 – 20:00</span><br/><small>مختارة ✓</small></div>
+          <div class="slot s-lk"><span class="num">20:00 – 21:00</span><br/><small>قيد الدفع 04:32</small></div>
+          <div class="slot s-sub"><span class="num">21:00 – 22:00</span><br/><small>اشتراك أسبوعي</small></div>
+          <div class="slot s-mt"><span class="num">22:00 – 23:00</span><br/><small>صيانة</small></div>
+        </div>
+
+        <div class="dock">
+          <div>
+            <div style="color:#6ee7b7; font-size:.84rem; font-weight:700;" id="dock-count">ملخص الحجز: 2 ساعة متتالية (خصم 10% تلقائي)</div>
+            <div class="num" style="font-size:1.35rem; font-weight:800;" id="dock-total">396.00 ر.س</div>
+          </div>
+          <button class="btn btn-primary" onclick="startProtoCountdown()">قفل الساعات 5 دقائق والمتابعة للدفع (TX-01)</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Boarding-Pass QR Ticket -->
+    <section id="ticket" class="screen">
+      <div class="ticket">
+        <div class="ticket-main">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+            <div>
+              <span class="badge b-green">مؤكد (CONFIRMED)</span>
+              <span class="badge b-ind">أونلاين</span>
+              <h2 style="margin-top:8px;">ملعب النخبة الدولي - الملقا</h2>
+            </div>
+            <strong class="num" style="font-size:1.4rem; color:var(--stadium-night);">396.00 ر.س</strong>
+          </div>
+          <p style="color:var(--muted); margin:0 0 12px;">الرياض — حي الملقا • كود الحجز: <strong class="num">FPRS-2026-A9C4F1</strong></p>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:16px;">
+            <span class="badge b-green num">2026-12-31 | 18:00 – 19:00</span>
+            <span class="badge b-green num">2026-12-31 | 19:00 – 20:00</span>
+          </div>
+          <div style="display:flex; gap:10px; flex-wrap:wrap;">
+            <button class="btn btn-danger">إلغاء واسترداد تلقائي (FR-10)</button>
+            <button class="btn btn-dark">نسخ توكن HMAC-SHA256</button>
+          </div>
+        </div>
+        <div class="ticket-stub">
+          <span style="font-size:.76rem; color:#6ee7b7; font-weight:700;">تذكرة دخول مشفرة (HMAC)</span>
+          <div class="qr-box">
+            <svg viewBox="0 0 100 100" width="98" height="98" aria-label="Sample QR Code">
+              <rect width="100" height="100" fill="#fff"/>
+              <rect x="6" y="6" width="26" height="26" fill="#06281e"/><rect x="11" y="11" width="16" height="16" fill="#fff"/><rect x="15" y="15" width="8" height="8" fill="#06281e"/>
+              <rect x="68" y="6" width="26" height="26" fill="#06281e"/><rect x="73" y="11" width="16" height="16" fill="#fff"/><rect x="77" y="15" width="8" height="8" fill="#06281e"/>
+              <rect x="6" y="68" width="26" height="26" fill="#06281e"/><rect x="11" y="73" width="16" height="16" fill="#fff"/><rect x="15" y="77" width="8" height="8" fill="#06281e"/>
+              <rect x="40" y="10" width="8" height="8" fill="#06281e"/><rect x="52" y="18" width="8" height="14" fill="#06281e"/>
+              <rect x="40" y="40" width="20" height="20" fill="#059669"/><rect x="46" y="46" width="8" height="8" fill="#fff"/>
+              <rect x="68" y="44" width="10" height="10" fill="#06281e"/><rect x="82" y="56" width="10" height="14" fill="#06281e"/>
+              <rect x="42" y="72" width="14" height="10" fill="#06281e"/><rect x="66" y="76" width="22" height="12" fill="#06281e"/>
+            </svg>
+          </div>
+          <span class="badge b-green">ACTIVE — جاهز للمسح</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. Split-Screen Login -->
+    <section id="login" class="screen">
+      <div class="auth-split">
+        <div class="auth-left">
+          <div>
+            <span class="pill">● مصادقة JWT + تشفير Bcrypt 12</span>
+            <h2 style="color:#fff; margin-top:12px;">بوابة موحدة لكل أدوار النظام</h2>
+            <p style="opacity:.82;">اللاعب • مالك الملعب • مدير النظام — بتوجيه تلقائي حسب الصلاحيات المفروضة في Backend.</p>
+          </div>
+          <div style="font-size:.86rem; opacity:.85;">✓ لا يتم إرجاع passwordHash نهائياً<br/>✓ حظر فوري للحسابات المعطّلة (403)</div>
+        </div>
+        <div class="auth-right">
+          <h2 style="margin-bottom:14px;">تسجيل الدخول</h2>
+          <div class="field"><label>البريد الإلكتروني</label><input class="num" type="email" value="player@fprs.sa"/></div>
+          <div class="field"><label>كلمة المرور</label><input type="password" value="Password@123"/></div>
+          <button class="btn btn-primary" style="width:100%;">تسجيل الدخول</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. Admin & Owner Console -->
+    <section id="admin" class="screen">
+      <div class="kpis">
+        <div class="kpi"><div><span style="color:var(--muted); font-size:.84rem;">المستخدمون النشطون</span><strong class="num">128</strong></div><span class="kpi-badge">👥</span></div>
+        <div class="kpi"><div><span style="color:var(--muted); font-size:.84rem;">الملاعب المعتمدة</span><strong class="num">42</strong></div><span class="kpi-badge">🏟️</span></div>
+        <div class="kpi"><div><span style="color:var(--muted); font-size:.84rem;">الحجوزات المؤكدة</span><strong class="num">316</strong></div><span class="kpi-badge">📅</span></div>
+        <div class="kpi"><div><span style="color:var(--muted); font-size:.84rem;">صافي الإيرادات (ر.س)</span><strong class="num">48,920</strong></div><span class="kpi-badge">💳</span></div>
+      </div>
+      <div class="panel">
+        <h3 style="margin-bottom:12px;">إدارة المستخدمين والأدوار (Section 4.1)</h3>
         <table>
-          <thead><tr><th>الاسم</th><th>الدور</th><th>الحالة</th><th>الإجراء</th></tr></thead>
+          <thead><tr><th>الاسم</th><th>البريد</th><th>الدور</th><th>الحالة</th><th>إجراء</th></tr></thead>
           <tbody>
-            <tr><td>مهند الترجمي</td><td>ADMIN</td><td>نشط</td><td>—</td></tr>
-            <tr><td>عمار المهلل</td><td>OWNER</td><td>نشط</td><td><button class="btn" style="background:#dc2626;padding:6px 10px;">تعطيل</button></td></tr>
-            <tr><td>حسين حبيب</td><td>PLAYER</td><td>نشط</td><td><button class="btn" style="background:#dc2626;padding:6px 10px;">تعطيل</button></td></tr>
+            <tr><td><strong>مهند الترجمي</strong></td><td class="num">admin@fprs.sa</td><td><span class="badge b-green">ADMIN</span></td><td><span class="badge b-green">نشط</span></td><td>—</td></tr>
+            <tr><td><strong>عمار المهلل</strong></td><td class="num">owner@fprs.sa</td><td><span class="badge b-ind">OWNER</span></td><td><span class="badge b-green">نشط</span></td><td><button class="btn btn-danger" style="padding:5px 10px; font-size:.8rem;">تعطيل</button></td></tr>
+            <tr><td><strong>حسين حبيب</strong></td><td class="num">player@fprs.sa</td><td><span class="badge b-amber">PLAYER</span></td><td><span class="badge b-green">نشط</span></td><td><button class="btn btn-danger" style="padding:5px 10px; font-size:.8rem;">تعطيل</button></td></tr>
           </tbody>
         </table>
       </div>
-      <div class="card">
-        <h3 style="margin-top:0;">نموذج تسجيل حجز يدوي سريع لمالك الملعب (FR-08)</h3>
-        <div class="field"><label>اسم الزبون</label><input value="أحمد سعيد" /></div>
-        <div class="field"><label>رقم الجوال</label><input value="0501234567" /></div>
-        <div class="field"><label>العربون المستلم نقداً (ر.س)</label><input type="number" value="100" /></div>
-        <button class="btn">تأكيد الحجز وحجب الساعة عن التطبيق فوراً</button>
-      </div>
     </section>
 
-    <!-- 5. Feedback & Error States -->
+    <!-- 6. Feedback & Error States -->
     <section id="states" class="screen">
-      <div class="card">
-        <h2 style="margin-top:0;">حالات الاستجابة والأخطاء القياسية (Feedback &amp; Error States)</h2>
-        <div class="alert a-ok">✅ نجاح (200/201): تم تأكيد الدفع وإصدار تذكرة الـ QR المشفرة (FPRS-2026-A9C1).</div>
-        <div class="alert a-warn">⏳ حالة تحميل / قفل مؤقت: جاري التحقق من التوافر اللحظي... مهلة القفل المتبقية 04:45.</div>
-        <div class="alert a-err">❌ تعارض حجز (409 Conflict): عذراً، إحدى الساعات المختارة تم حجزها بالتزامن بواسطة لاعب آخر. تم تحديث الجدول.</div>
-        <div class="alert a-err">🔒 وصول غير مصرح به (403 Forbidden): ليس لديك صلاحية للوصول إلى لوحة مدير النظام (مفروض في Backend).</div>
-        <div class="alert a-err">⚠️ خطأ تحقق مدخلات (400 Bad Request): البريد الإلكتروني غير صالح وكلمة المرور يجب ألا تقل عن 8 أحرف.</div>
+      <div class="panel">
+        <h2 style="margin-bottom:14px;">حالات الاستجابة والأخطاء القياسية (Feedback &amp; Error States)</h2>
+        <div class="alert a-ok">✅ نجاح (200/201): تم تأكيد الدفع وإصدار تذكرة الـ QR المشفرة (FPRS-2026-A9C4F1) وتحديث جدول المالك في أقل من ثانية.</div>
+        <div class="alert a-warn">⏳ حالة تحميل / قفل ذري مؤقت: جاري التحقق من التوافر اللحظي... مهلة القفل المتبقية 04:45.</div>
+        <div class="alert a-err">❌ تعارض حجز (409 Conflict): إحدى الساعات المختارة لم تعد متاحة وتم التراجع التام (Rollback) وتحديث الجدول.</div>
+        <div class="alert a-err">🔒 وصول مرفوض (403 Forbidden): الصلاحيات مفروضة في Backend — حساب اللاعب لا يملك صلاحية الوصول للوحة المدير.</div>
+        <div class="alert a-err">⚠️ خطأ تحقق مدخلات (400 Bad Request): البريد الإلكتروني غير صالح أو كلمة المرور أقل من 8 أحرف.</div>
       </div>
     </section>
   </main>
@@ -150,7 +310,41 @@
       document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
       document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
       document.getElementById(id).classList.add('active');
-      btn.classList.add('active');
+      if (btn) btn.classList.add('active');
+    }
+
+    function toggleProtoSlot(el) {
+      if (el.classList.contains('s-sel')) {
+        el.classList.remove('s-sel');
+        el.classList.add('s-av');
+        el.querySelector('small').textContent = 'متاح';
+      } else {
+        el.classList.remove('s-av');
+        el.classList.add('s-sel');
+        el.querySelector('small').textContent = 'مختارة ✓';
+      }
+      const selected = document.querySelectorAll('#slots .s-sel');
+      const count = selected.length;
+      const subtotal = count * 220;
+      const disc = count >= 2 ? 0.1 : 0;
+      const total = subtotal * (1 - disc);
+      document.getElementById('dock-count').textContent =
+        count >= 2 ? `ملخص الحجز: ${count} ساعات متتالية (خصم 10% تلقائي)` : `ملخص الحجز: ${count} ساعة`;
+      document.getElementById('dock-total').textContent = `${total.toFixed(2)} ر.س`;
+    }
+
+    let timerInterval = null;
+    function startProtoCountdown() {
+      if (timerInterval) clearInterval(timerInterval);
+      let secs = 300;
+      const el = document.getElementById('proto-timer');
+      timerInterval = setInterval(() => {
+        secs--;
+        const m = String(Math.floor(secs / 60)).padStart(2, '0');
+        const s = String(secs % 60).padStart(2, '0');
+        el.textContent = `مهلة القفل: ${m}:${s}`;
+        if (secs <= 0) clearInterval(timerInterval);
+      }, 1000);
     }
   </script>
 </body>
