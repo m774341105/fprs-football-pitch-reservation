@@ -1,0 +1,217 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1520 1060" width="1520" height="1060" style="background:#F8FAFC; font-family:'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;">
+  <defs>
+    <!-- Drop Shadow Filter -->
+    <filter id="shadow" x="-5%" y="-5%" width="110%" height="115%" filterUnits="userSpaceOnUse">
+      <feDropShadow dx="0" dy="4" stdDeviation="5" flood-color="#0F172A" flood-opacity="0.08"/>
+    </filter>
+    <filter id="oval-shadow" x="-8%" y="-8%" width="116%" height="120%" filterUnits="userSpaceOnUse">
+      <feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="#0F172A" flood-opacity="0.07"/>
+    </filter>
+    <filter id="header-shadow" x="-2%" y="-5%" width="104%" height="120%" filterUnits="userSpaceOnUse">
+      <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#000000" flood-opacity="0.12"/>
+    </filter>
+
+    <!-- Markers -->
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#64748B"/>
+    </marker>
+    <marker id="include-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 2 L 8 5 L 0 8 z" fill="#0284C7"/>
+    </marker>
+  </defs>
+
+  <!-- ==================== Canvas Header ==================== -->
+  <rect x="50" y="25" width="1420" height="70" rx="10" fill="#1E3A8A" filter="url(#header-shadow)"/>
+  <text x="75" y="57" fill="#FFFFFF" font-size="20" font-weight="bold">Football Pitch Reservation System (FPRS) — Use Case Diagram (UML)</text>
+  <text x="75" y="81" fill="#93C5FD" font-size="13">Software Engineering Specification | UML 2.5 Standard | Team: عمار المهلل، أمجد القنوي، حسين حبيب، مهند الترجمي</text>
+  <rect x="1280" y="43" width="170" height="34" rx="6" fill="#3B82F6"/>
+  <text x="1365" y="65" fill="#FFFFFF" font-size="12" font-weight="bold" text-anchor="middle">EdrawMax Compatible</text>
+
+  <!-- ==================== SYSTEM BOUNDARY ==================== -->
+  <rect x="310" y="125" width="890" height="895" rx="12" fill="#FFFFFF" stroke="#2563EB" stroke-width="2" filter="url(#shadow)"/>
+  <rect x="310" y="125" width="890" height="38" rx="12" fill="#EFF6FF"/>
+  <text x="755" y="150" font-size="15" font-weight="bold" fill="#1E40AF" text-anchor="middle">نطاق النظام: Football Pitch Reservation System (FPRS Boundary)</text>
+
+  <!-- ==================== ACTORS (LEFT: PLAYER) ==================== -->
+  <g transform="translate(100, 360)">
+    <!-- Stick Figure Player -->
+    <circle cx="70" cy="50" r="22" fill="#DBEAFE" stroke="#1D4ED8" stroke-width="2.5"/>
+    <line x1="70" y1="72" x2="70" y2="140" stroke="#1D4ED8" stroke-width="3"/>
+    <line x1="25" y1="95" x2="115" y2="95" stroke="#1D4ED8" stroke-width="3"/>
+    <line x1="70" y1="140" x2="35" y2="200" stroke="#1D4ED8" stroke-width="3"/>
+    <line x1="70" y1="140" x2="105" y2="200" stroke="#1D4ED8" stroke-width="3"/>
+    
+    <rect x="0" y="215" width="140" height="46" rx="6" fill="#1E3A8A"/>
+    <text x="70" y="235" font-size="13" font-weight="bold" fill="#FFFFFF" text-anchor="middle">اللاعب / الكابتن</text>
+    <text x="70" y="251" font-size="11" fill="#93C5FD" text-anchor="middle">Player / Captain</text>
+  </g>
+
+  <!-- ==================== ACTORS (RIGHT: PITCH OWNER) ==================== -->
+  <g transform="translate(1280, 260)">
+    <circle cx="70" cy="45" r="22" fill="#ECFDF5" stroke="#059669" stroke-width="2.5"/>
+    <line x1="70" y1="67" x2="70" y2="135" stroke="#059669" stroke-width="3"/>
+    <line x1="25" y1="90" x2="115" y2="90" stroke="#059669" stroke-width="3"/>
+    <line x1="70" y1="135" x2="35" y2="195" stroke="#059669" stroke-width="3"/>
+    <line x1="70" y1="135" x2="105" y2="195" stroke="#059669" stroke-width="3"/>
+    
+    <rect x="0" y="208" width="140" height="46" rx="6" fill="#065F46"/>
+    <text x="70" y="228" font-size="13" font-weight="bold" fill="#FFFFFF" text-anchor="middle">مالك / مدير الملعب</text>
+    <text x="70" y="244" font-size="11" fill="#A7F3D0" text-anchor="middle">Pitch Owner</text>
+  </g>
+
+  <!-- ==================== ACTORS (RIGHT: SYSTEM ADMIN) ==================== -->
+  <g transform="translate(1280, 620)">
+    <circle cx="70" cy="45" r="22" fill="#FEF3C7" stroke="#D97706" stroke-width="2.5"/>
+    <line x1="70" y1="67" x2="70" y2="135" stroke="#D97706" stroke-width="3"/>
+    <line x1="25" y1="90" x2="115" y2="90" stroke="#D97706" stroke-width="3"/>
+    <line x1="70" y1="135" x2="35" y2="195" stroke="#D97706" stroke-width="3"/>
+    <line x1="70" y1="135" x2="105" y2="195" stroke="#D97706" stroke-width="3"/>
+    
+    <rect x="0" y="208" width="140" height="46" rx="6" fill="#92400E"/>
+    <text x="70" y="228" font-size="13" font-weight="bold" fill="#FFFFFF" text-anchor="middle">مدير النظام</text>
+    <text x="70" y="244" font-size="11" fill="#FDE68A" text-anchor="middle">System Admin</text>
+  </g>
+
+  <!-- ==================== ACTORS (BOTTOM: PAYMENT GATEWAY) ==================== -->
+  <g transform="translate(680, 940)">
+    <rect x="0" y="0" width="150" height="45" rx="6" fill="#475569"/>
+    <text x="75" y="20" font-size="12" font-weight="bold" fill="#FFFFFF" text-anchor="middle">&lt;&lt;Secondary Actor&gt;&gt;</text>
+    <text x="75" y="36" font-size="12" fill="#E2E8F0" text-anchor="middle">بوابة الدفع البنكي</text>
+  </g>
+
+
+  <!-- ==================== USE CASE OVALS ==================== -->
+
+  <!-- UC-01: Multi-Slot Booking -->
+  <g transform="translate(480, 200)" filter="url(#oval-shadow)">
+    <ellipse cx="130" cy="38" rx="130" ry="36" fill="#EFF6FF" stroke="#2563EB" stroke-width="1.8"/>
+    <text x="130" y="32" font-size="12" font-weight="bold" fill="#1E3A8A" text-anchor="middle">UC-01: حجز وقفل ساعات متعددة</text>
+    <text x="130" y="49" font-size="10.5" fill="#3B82F6" text-anchor="middle">(Book Multi-Slot Reservation)</text>
+  </g>
+
+  <!-- UC-02: Weekly Recurring -->
+  <g transform="translate(480, 310)" filter="url(#oval-shadow)">
+    <ellipse cx="130" cy="38" rx="130" ry="36" fill="#EFF6FF" stroke="#2563EB" stroke-width="1.8"/>
+    <text x="130" y="32" font-size="12" font-weight="bold" fill="#1E3A8A" text-anchor="middle">UC-02: تثبيت اشتراك أسبوعي دوري</text>
+    <text x="130" y="49" font-size="10.5" fill="#3B82F6" text-anchor="middle">(Weekly Recurring Booking)</text>
+  </g>
+
+  <!-- UC-03: Offline Booking -->
+  <g transform="translate(850, 250)" filter="url(#oval-shadow)">
+    <ellipse cx="130" cy="38" rx="130" ry="36" fill="#ECFDF5" stroke="#059669" stroke-width="1.8"/>
+    <text x="130" y="32" font-size="12" font-weight="bold" fill="#065F46" text-anchor="middle">UC-03: تسجيل حجز يدوي مباشر للمالك</text>
+    <text x="130" y="49" font-size="10.5" fill="#059669" text-anchor="middle">(Record Pitch Owner Offline Booking)</text>
+  </g>
+
+  <!-- UC-04: Process Payment (Included) -->
+  <g transform="translate(620, 440)" filter="url(#oval-shadow)">
+    <ellipse cx="130" cy="38" rx="130" ry="36" fill="#FAF5FF" stroke="#7C3AED" stroke-width="1.8"/>
+    <text x="130" y="32" font-size="12" font-weight="bold" fill="#5B21B6" text-anchor="middle">UC-04: معالجة الدفع الإلكتروني</text>
+    <text x="130" y="49" font-size="10.5" fill="#7C3AED" text-anchor="middle">(Process Payment Transaction)</text>
+  </g>
+
+  <!-- UC-05: Issue QR Pass (Included) -->
+  <g transform="translate(620, 560)" filter="url(#oval-shadow)">
+    <ellipse cx="130" cy="38" rx="130" ry="36" fill="#F0FDF4" stroke="#16A34A" stroke-width="1.8"/>
+    <text x="130" y="32" font-size="12" font-weight="bold" fill="#166534" text-anchor="middle">UC-05: إصدار تذكرة QR المشفرة</text>
+    <text x="130" y="49" font-size="10.5" fill="#16A34A" text-anchor="middle">(Issue Encrypted QR Match Pass)</text>
+  </g>
+
+  <!-- UC-06: Check-In Scan -->
+  <g transform="translate(850, 400)" filter="url(#oval-shadow)">
+    <ellipse cx="130" cy="38" rx="130" ry="36" fill="#ECFDF5" stroke="#059669" stroke-width="1.8"/>
+    <text x="130" y="32" font-size="12" font-weight="bold" fill="#065F46" text-anchor="middle">UC-06: مسح كود QR وتأكيد الدخول</text>
+    <text x="130" y="49" font-size="10.5" fill="#059669" text-anchor="middle">(Scan Match Pass &amp; Check-In)</text>
+  </g>
+
+  <!-- UC-07: Cancellation & Refund (Extended) -->
+  <g transform="translate(370, 480)" filter="url(#oval-shadow)">
+    <ellipse cx="120" cy="36" rx="120" ry="34" fill="#FFF1F2" stroke="#E11D48" stroke-width="1.8"/>
+    <text x="120" y="30" font-size="11.5" font-weight="bold" fill="#9F1239" text-anchor="middle">UC-07: إلغاء الحجز والاسترداد</text>
+    <text x="120" y="47" font-size="10" fill="#E11D48" text-anchor="middle">(Cancel Booking &amp; Refund)</text>
+  </g>
+
+  <!-- UC-08: Maintenance -->
+  <g transform="translate(850, 600)" filter="url(#oval-shadow)">
+    <ellipse cx="130" cy="38" rx="130" ry="36" fill="#FEF2F2" stroke="#DC2626" stroke-width="1.8"/>
+    <text x="130" y="32" font-size="12" font-weight="bold" fill="#991B1B" text-anchor="middle">UC-08: جدولة الصيانة وإغلاق الملعب</text>
+    <text x="130" y="49" font-size="10.5" fill="#DC2626" text-anchor="middle">(Schedule Pitch Maintenance)</text>
+  </g>
+
+  <!-- UC-09: Reviews -->
+  <g transform="translate(420, 690)" filter="url(#oval-shadow)">
+    <ellipse cx="120" cy="36" rx="120" ry="34" fill="#F0F9FF" stroke="#0284C7" stroke-width="1.8"/>
+    <text x="120" y="30" font-size="11.5" font-weight="bold" fill="#075985" text-anchor="middle">UC-09: تقييم الملعب والمراجعات</text>
+    <text x="120" y="47" font-size="10" fill="#0284C7" text-anchor="middle">(Submit Rating &amp; Review)</text>
+  </g>
+
+  <!-- UC-10: Admin Approval -->
+  <g transform="translate(850, 750)" filter="url(#oval-shadow)">
+    <ellipse cx="130" cy="38" rx="130" ry="36" fill="#FEF3C7" stroke="#D97706" stroke-width="1.8"/>
+    <text x="130" y="32" font-size="12" font-weight="bold" fill="#92400E" text-anchor="middle">UC-10: اعتماد تراخيص الملاعب الجديدة</text>
+    <text x="130" y="49" font-size="10.5" fill="#D97706" text-anchor="middle">(Verify &amp; Approve Pitch Listings)</text>
+  </g>
+
+
+  <!-- ==================== ASSOCIATIONS & RELATIONSHIPS ==================== -->
+  
+  <!-- Player -> UC-01 -->
+  <line x1="240" y1="420" x2="480" y2="238" stroke="#1D4ED8" stroke-width="2"/>
+  
+  <!-- Player -> UC-02 -->
+  <line x1="240" y1="440" x2="480" y2="348" stroke="#1D4ED8" stroke-width="2"/>
+
+  <!-- Player -> UC-07 -->
+  <line x1="240" y1="460" x2="370" y2="510" stroke="#1D4ED8" stroke-width="2"/>
+
+  <!-- Player -> UC-09 -->
+  <line x1="240" y1="480" x2="425" y2="710" stroke="#1D4ED8" stroke-width="2"/>
+
+  <!-- Owner -> UC-03 -->
+  <line x1="1280" y1="360" x2="1110" y2="288" stroke="#059669" stroke-width="2"/>
+
+  <!-- Owner -> UC-06 -->
+  <line x1="1280" y1="380" x2="1110" y2="438" stroke="#059669" stroke-width="2"/>
+
+  <!-- Owner -> UC-08 -->
+  <line x1="1280" y1="400" x2="1110" y2="638" stroke="#059669" stroke-width="2"/>
+
+  <!-- Admin -> UC-10 -->
+  <line x1="1280" y1="720" x2="1110" y2="788" stroke="#D97706" stroke-width="2"/>
+
+  <!-- <<include>> UC-01 -> UC-04 -->
+  <path d="M 640 270 L 710 440" fill="none" stroke="#0284C7" stroke-width="1.8" stroke-dasharray="5,4" marker-end="url(#include-arrow)"/>
+  <rect x="670" y="340" width="70" height="18" rx="4" fill="#E0F2FE"/>
+  <text x="705" y="353" font-size="10" font-weight="bold" fill="#0369A1" text-anchor="middle">&lt;&lt;include&gt;&gt;</text>
+
+  <!-- <<include>> UC-02 -> UC-04 -->
+  <path d="M 660 380 L 720 440" fill="none" stroke="#0284C7" stroke-width="1.8" stroke-dasharray="5,4" marker-end="url(#include-arrow)"/>
+  <rect x="690" y="395" width="70" height="18" rx="4" fill="#E0F2FE"/>
+  <text x="725" y="408" font-size="10" font-weight="bold" fill="#0369A1" text-anchor="middle">&lt;&lt;include&gt;&gt;</text>
+
+  <!-- <<include>> UC-04 -> UC-05 -->
+  <path d="M 750 516 L 750 560" fill="none" stroke="#0284C7" stroke-width="1.8" stroke-dasharray="5,4" marker-end="url(#include-arrow)"/>
+  <rect x="755" y="528" width="70" height="18" rx="4" fill="#E0F2FE"/>
+  <text x="790" y="541" font-size="10" font-weight="bold" fill="#0369A1" text-anchor="middle">&lt;&lt;include&gt;&gt;</text>
+
+  <!-- <<extend>> UC-07 -> UC-01 -->
+  <path d="M 470 480 L 530 270" fill="none" stroke="#E11D48" stroke-width="1.8" stroke-dasharray="5,4" marker-end="url(#include-arrow)"/>
+  <rect x="470" y="370" width="70" height="18" rx="4" fill="#FFE4E6"/>
+  <text x="505" y="383" font-size="10" font-weight="bold" fill="#BE123C" text-anchor="middle">&lt;&lt;extend&gt;&gt;</text>
+
+  <!-- Payment Gateway -> UC-04 -->
+  <line x1="755" y1="940" x2="750" y2="516" stroke="#475569" stroke-width="1.8" stroke-dasharray="4,4"/>
+
+  <!-- ==================== FOOTER / LEGEND ==================== -->
+  <rect x="50" y="945" width="600" height="75" rx="8" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1"/>
+  <text x="65" y="968" font-size="11.5" font-weight="bold" fill="#1E293B">دليل العلاقات القياسية (UML Notation):</text>
+  <line x1="65" y1="985" x2="115" y2="985" stroke="#1D4ED8" stroke-width="2"/>
+  <text x="125" y="989" font-size="11" fill="#475569">Association (صلة تفاعل أساسية)</text>
+  
+  <line x1="330" y1="985" x2="380" y2="985" stroke="#0284C7" stroke-width="2" stroke-dasharray="5,4"/>
+  <text x="390" y="989" font-size="11" fill="#0369A1">&lt;&lt;include&gt;&gt; (تضمين إجباري)</text>
+  
+  <line x1="65" y1="1005" x2="115" y2="1005" stroke="#E11D48" stroke-width="2" stroke-dasharray="5,4"/>
+  <text x="125" y="1009" font-size="11" fill="#BE123C">&lt;&lt;extend&gt;&gt; (امتداد اختياري / استثنائي)</text>
+</svg>

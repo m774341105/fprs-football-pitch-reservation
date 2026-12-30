@@ -1,6 +1,9 @@
 # نظام إدارة وحجز ملاعب كرة القدم — Football Pitch Reservation System (FPRS)
 
-> **المقرر:** هندسة البرمجيات (Software Engineering) — المشروع النهائي الجماعي (الإصدار 1.0)
+> **المقرر:** هندسة البرمجيات (Software Engineering) — المشروع النهائي الجماعي (الإصدار 2.0)  
+> **التقرير الهندسي النهائي الشامل للمناقشة (PDF):** [`FPRS_Final_Project_Report.pdf`](FPRS_Final_Project_Report.pdf)  
+> **فهرس التسليمات المرتّب حسب القسم 15:** [`docs/00_Deliverables_Index.md`](docs/00_Deliverables_Index.md)  
+> **التطبيق المنشور حياً (GitHub Pages):** https://m774341105.github.io/fprs-football-pitch-reservation/
 
 ---
 
