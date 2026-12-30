@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { QRCodeSVG } from 'qrcode.react';
-import { Copy, Star, XCircle } from 'lucide-react';
+import { CalendarDays, Copy, MapPin, ShieldCheck, Star, Ticket, XCircle } from 'lucide-react';
 import { apiClient, extractErrorMessage } from '../../shared/services/api';
 import { Booking } from '../../shared/types';
 import { StatusBadge } from '../../shared/components/StatusBadge';
@@ -52,7 +52,7 @@ export function PlayerBookingsPage() {
 
   const handleCopyQr = async (token: string) => {
     await navigator.clipboard.writeText(token);
-    setNotice('تم نسخ كود تذكرة الـ QR المشفر (يمكنك استخدامه في شاشة مسح البوابة لمالك الملعب).');
+    setNotice('تم نسخ توكن تذكرة الـ QR المشفر (جاهز للاختبار في شاشة مسح البوابة لمالك الملعب).');
   };
 
   const handleReviewSubmit = async (e: React.FormEvent) => {
@@ -71,47 +71,68 @@ export function PlayerBookingsPage() {
 
   return (
     <div className="container page">
-      <h1 style={{ marginBottom: 6 }}>حجوزاتي وتذاكر المباريات الرقمية (QR Match Pass)</h1>
-      <p style={{ color: 'var(--ink-muted)', marginTop: 0, marginBottom: 20 }}>
-        استعرض حجوزاتك القادمة والسابقة المؤرشفة، اعرض رمز الـ QR عند بوابة الملعب، أو قم بالإلغاء التلقائي.
-      </p>
+      <div className="page-header">
+        <div>
+          <h1 style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+            <Ticket size={26} color="#059669" />
+            حجوزاتي وتذاكر المباريات الرقمية (QR Match Pass)
+          </h1>
+          <p className="page-subtitle">
+            أبرز رمز الـ QR المشفّر عند بوابة الملعب للتأكيد الفوري، أو أدر حجوزاتك وتقييماتك وسجلك المؤرشف.
+          </p>
+        </div>
+        <span className="badge badge-green num" style={{ fontSize: '0.88rem', padding: '7px 14px' }}>
+          إجمالي السجلات: {bookings.length}
+        </span>
+      </div>
 
       {error && <div className="alert alert-error">{error}</div>}
       {notice && <div className="alert alert-success">{notice}</div>}
 
       {loading ? (
-        <div className="panel">جاري تحميل حجوزاتك...</div>
+        <div className="panel">جاري تحميل حجوزاتك وتذاكرك الرقمية...</div>
       ) : bookings.length === 0 ? (
-        <div className="panel">لا توجد لديك حجوزات حتى الآن. تصفح الملاعب واحجز مباراتك الأولى!</div>
+        <div className="panel" style={{ textAlign: 'center', padding: 48 }}>
+          <CalendarDays size={36} color="#5c736a" />
+          <h3 style={{ marginTop: 12 }}>لا توجد لديك حجوزات بعد</h3>
+          <p style={{ color: 'var(--ink-muted)' }}>اختر ملعبك المفضل واحجز مباراتك القادمة في أقل من دقيقة.</p>
+        </div>
       ) : (
-        <div style={{ display: 'grid', gap: 18 }}>
+        <div style={{ display: 'grid', gap: 20 }}>
           {bookings.map((b) => (
-            <div key={b.id} className="qr-ticket">
-              <div style={{ flex: 1, minWidth: 260 }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap', marginBottom: 8 }}>
-                  <h3 style={{ margin: 0 }}>{b.pitch?.name}</h3>
-                  <StatusBadge status={b.bookingStatus} />
-                  <StatusBadge status={b.bookingType} />
+            <article key={b.id} className="qr-ticket">
+              <div className="qr-ticket-main">
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 10 }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                    <h3 style={{ fontSize: '1.2rem' }}>{b.pitch?.name}</h3>
+                    <StatusBadge status={b.bookingStatus} />
+                    <StatusBadge status={b.bookingType} />
+                  </div>
+                  <span className="num" style={{ fontSize: '1.2rem', fontWeight: 800, color: 'var(--stadium-night)' }}>
+                    {Number(b.totalAmount)} ر.س
+                  </span>
                 </div>
 
-                <div className="num" style={{ fontSize: '0.9rem', color: 'var(--ink-muted)' }}>
-                  كود الحجز: <strong>{b.bookingCode}</strong> • الإجمالي:{' '}
-                  <strong>{Number(b.totalAmount)} ر.س</strong>
+                <div className="meta-row">
+                  <MapPin size={14} color="#059669" />
+                  <span>{b.pitch?.city}{b.pitch?.address ? ` — ${b.pitch.address}` : ''}</span>
+                  <span>•</span>
+                  <span className="num">كود الحجز: <strong>{b.bookingCode}</strong></span>
                 </div>
 
-                <div style={{ marginTop: 10, display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 4 }}>
                   {b.bookingSlots?.map((bs) => (
                     <span key={bs.id} className="tag num">
-                      {bs.slot.slotDate.slice(0, 10)} | {bs.slot.startTime} - {bs.slot.endTime}
+                      {bs.slot.slotDate.slice(0, 10)} | {bs.slot.startTime} – {bs.slot.endTime}
                     </span>
                   ))}
                 </div>
 
-                <div style={{ display: 'flex', gap: 10, marginTop: 14, flexWrap: 'wrap' }}>
+                <div style={{ display: 'flex', gap: 10, marginTop: 'auto', paddingTop: 12, flexWrap: 'wrap' }}>
                   {b.bookingStatus === 'CONFIRMED' && (
                     <button type="button" className="btn btn-sm btn-danger" onClick={() => handleCancel(b.id)}>
                       <XCircle size={15} />
-                      إلغاء الحجز واسترداد المبلغ
+                      إلغاء الحجز والاسترداد
                     </button>
                   )}
 
@@ -133,21 +154,31 @@ export function PlayerBookingsPage() {
                       onClick={() => handleCopyQr(b.matchPass!.qrTokenEncrypted)}
                     >
                       <Copy size={14} />
-                      نسخ توكن QR للاختبار
+                      نسخ توكن HMAC QR
                     </button>
                   )}
                 </div>
               </div>
 
-              {b.matchPass && b.matchPass.status !== 'CANCELLED' && (
-                <div style={{ textAlign: 'center', background: '#fff', padding: 12, borderRadius: 12, border: '1px solid var(--line-subtle)' }}>
-                  <QRCodeSVG value={b.matchPass.qrTokenEncrypted} size={112} fgColor="#0b3d2e" />
-                  <div style={{ marginTop: 6 }}>
+              <div className="qr-ticket-stub">
+                {b.matchPass && b.matchPass.status !== 'CANCELLED' ? (
+                  <>
+                    <div style={{ fontSize: '0.74rem', fontWeight: 700, color: '#6ee7b7', display: 'flex', alignItems: 'center', gap: 5 }}>
+                      <ShieldCheck size={14} />
+                      تذكرة دخول مشفرة
+                    </div>
+                    <div className="qr-frame">
+                      <QRCodeSVG value={b.matchPass.qrTokenEncrypted} size={114} fgColor="#06281e" />
+                    </div>
                     <StatusBadge status={b.matchPass.status} />
+                  </>
+                ) : (
+                  <div style={{ textAlign: 'center', opacity: 0.75, fontSize: '0.84rem' }}>
+                    التذكرة غير نشطة
                   </div>
-                </div>
-              )}
-            </div>
+                )}
+              </div>
+            </article>
           ))}
         </div>
       )}
@@ -155,7 +186,7 @@ export function PlayerBookingsPage() {
       {reviewBookingId && (
         <div className="modal-backdrop">
           <div className="modal-card">
-            <h2 style={{ marginBottom: 14 }}>تقييم الملعب (UC-09)</h2>
+            <h2 style={{ marginBottom: 14 }}>تقييم تجربتك في الملعب (UC-09)</h2>
             <form onSubmit={handleReviewSubmit}>
               <div className="field">
                 <label>التقييم (من 1 إلى 5 نجوم)</label>

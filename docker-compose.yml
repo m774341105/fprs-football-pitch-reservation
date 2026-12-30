@@ -17,5 +17,39 @@ services:
       timeout: 5s
       retries: 10
 
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: fprs-backend
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      PORT: 4000
+      DATABASE_URL: postgresql://postgres:postgres_dev_password@postgres:5432/fprs_db?schema=public
+      JWT_SECRET: local_docker_jwt_secret_change_in_prod
+      JWT_EXPIRES_IN: 24h
+      QR_HMAC_SECRET: local_docker_qr_secret_change_in_prod
+      SLOT_LOCK_MINUTES: 5
+      FRONTEND_URL: http://localhost:8080,http://localhost:5173
+    ports:
+      - "4000:4000"
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        VITE_API_BASE_URL: /api
+    container_name: fprs-frontend
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "8080:80"
+
 volumes:
   fprs_pgdata:

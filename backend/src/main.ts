@@ -10,10 +10,17 @@ async function bootstrap() {
 
   app.setGlobalPrefix('api');
 
+  const defaultOrigins = [
+    'http://localhost:5173',
+    'http://localhost:3000',
+    'https://m774341105.github.io',
+  ];
+  const configuredOrigins = process.env.FRONTEND_URL
+    ? process.env.FRONTEND_URL.split(',').map((u) => u.trim()).filter(Boolean)
+    : [];
+
   app.enableCors({
-    origin: process.env.FRONTEND_URL
-      ? process.env.FRONTEND_URL.split(',').map((u) => u.trim())
-      : ['http://localhost:5173', 'http://localhost:3000'],
+    origin: Array.from(new Set([...defaultOrigins, ...configuredOrigins])),
     credentials: true,
   });
 
