@@ -1,0 +1,12 @@
+{
+  "name": "ملاعبنا FPRS — حجز ملاعب كرة القدم",
+  "short_name": "ملاعبنا FPRS",
+  "description": "نظام إدارة وحجز ملاعب كرة القدم — قفل ذري 5 دقائق وتذاكر QR مشفرة",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#06281e",
+  "theme_color": "#06281e",
+  "orientation": "portrait-primary",
+  "lang": "ar",
+  "dir": "rtl"
+}
