@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../hooks/useAuth';
 import { useI18n } from '../hooks/useI18n';
+import { ApiStatusPill } from './ApiStatusPill';
 
 export function Navbar() {
   const { user, logout } = useAuth();
@@ -90,6 +91,7 @@ export function Navbar() {
         </nav>
 
         <div className="nav-actions">
+          <ApiStatusPill />
           <button type="button" className="lang-btn" onClick={toggleLocale}>
             <Globe size={14} />
             {locale === 'ar' ? 'EN' : 'عربي'}

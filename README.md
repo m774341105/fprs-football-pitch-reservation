@@ -128,7 +128,18 @@ npm run typecheck && npm run build
 - **دليل النقاط البرمجية:** [`docs/04_API_Documentation.md`](docs/04_API_Documentation.md)
 - **مجموعة Postman الجاهزة للاستيراد:** [`docs/postman/FPRS_API.postman_collection.json`](docs/postman/FPRS_API.postman_collection.json)
 
-## 15. النشر وخطوط CI/CD (Deployment & CI/CD)
-- **GitHub Actions:** ملفا [`.github/workflows/ci.yml`](.github/workflows/ci.yml) و[`.github/workflows/deploy.yml`](.github/workflows/deploy.yml) يفحصان كل PR إلى `dev` و`production` ويؤتمتان النشر عند الدمج في `production`.
-- **ملفات النشر الجاهزة:** [`render.yaml`](render.yaml) لنشر Backend + PostgreSQL على Render، و[`frontend/vercel.json`](frontend/vercel.json) لنشر Frontend على Vercel.
-- **رابط التطبيق المنشور (Deployment URL):** *يُحدّث فور ربط المستودع بمنصتي Render وVercel (`https://fprs-app.vercel.app` / `https://fprs-backend.onrender.com/api`).*
+## 15. النشر وخطوط CI/CD وربط الواجهة بالخادم (Deployment & Live URLs)
+- **GitHub Actions CI/CD:**
+  - [`.github/workflows/ci.yml`](.github/workflows/ci.yml): يفحص كل PR وPush إلى `dev` و`production` (`Prisma Generate` + `Typecheck` + اختبارات `Jest` + بناء `NestJS` و`React`).
+  - [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml): يتحقق من إصدار `production` ويطلق خطافات النشر التلقائي (`Render` و`Vercel`).
+  - [`.github/workflows/pages.yml`](.github/workflows/pages.yml): ينشر تلقائياً تطبيق React والنماذج الأولية التفاعلية على **GitHub Pages**.
+- **الروابط المنشورة على GitHub Pages (بعد دمج `production` وتفعيل Pages):**
+  - **تطبيق الويب (React App):** `https://m774341105.github.io/fprs-football-pitch-reservation/`
+  - **النموذج الأولي للويب:** `https://m774341105.github.io/fprs-football-pitch-reservation/prototype/`
+  - **النموذج الأولي للجوال (iPhone 15 Pro UI/UX):** `https://m774341105.github.io/fprs-football-pitch-reservation/prototype/mobile.html`
+- **نشر الخادم الخلفي + قاعدة البيانات PostgreSQL بنقرة واحدة (Render Blueprint):**
+  - استخدم [`render.yaml`](render.yaml) عبر الرابط: https://render.com/deploy?repo=https://github.com/m774341105/fprs-football-pitch-reservation
+  - ثم ضع رابط الخادم المنشور (`https://<your-service>.onrender.com/api`) في متغير مستودع GitHub: `Settings → Secrets and variables → Actions → Variables → VITE_API_BASE_URL` ليتم ربط الواجهة المنشورة بالخادم الخلفي تلقائياً.
+- **التشغيل المحلي الكامل (Full-Stack بضغطة واحدة):**
+  - عبر Docker: `docker compose up --build` (يشغّل PostgreSQL + NestJS + React مع Nginx Reverse Proxy على `http://localhost:8080`).
+  - أو مباشرة في PowerShell: `powershell -ExecutionPolicy Bypass -File scripts/start-fullstack.ps1`.

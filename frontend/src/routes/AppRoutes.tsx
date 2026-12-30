@@ -16,8 +16,9 @@ import { AdminUsersPage } from '../features/admin/AdminUsersPage';
 import { AdminPitchesApprovalPage } from '../features/admin/AdminPitchesApprovalPage';
 
 export function AppRoutes() {
+  const basePath = import.meta.env.BASE_URL.replace(/\/$/, '') || '/';
   return (
-    <BrowserRouter>
+    <BrowserRouter basename={basePath}>
       <div className="app-shell">
         <Navbar />
         <main style={{ flex: 1 }}>
