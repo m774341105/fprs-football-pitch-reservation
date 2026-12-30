@@ -1,0 +1,582 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1620 1140" width="1620" height="1140" style="background:#F8FAFC; font-family:'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;">
+  <defs>
+    <!-- Card Drop Shadow Filter matching EdrawMax standard styling -->
+    <filter id="card-shadow" x="-5%" y="-5%" width="110%" height="115%" filterUnits="userSpaceOnUse">
+      <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#0F172A" flood-opacity="0.08"/>
+    </filter>
+    <filter id="header-shadow" x="-2%" y="-5%" width="104%" height="120%" filterUnits="userSpaceOnUse">
+      <feDropShadow dx="0" dy="2" stdDeviation="4" flood-color="#000000" flood-opacity="0.14"/>
+    </filter>
+
+    <!-- Markers for Relational notation -->
+    <marker id="one-start" viewBox="0 0 10 10" refX="2" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <line x1="2" y1="1" x2="2" y2="9" stroke="#334155" stroke-width="2"/>
+      <line x1="6" y1="1" x2="6" y2="9" stroke="#334155" stroke-width="2"/>
+    </marker>
+    <marker id="many-end" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="8" markerHeight="8" orient="auto">
+      <line x1="2" y1="6" x2="10" y2="1" stroke="#3B82F6" stroke-width="2"/>
+      <line x1="2" y1="6" x2="10" y2="11" stroke="#3B82F6" stroke-width="2"/>
+      <line x1="2" y1="6" x2="10" y2="6" stroke="#3B82F6" stroke-width="2"/>
+    </marker>
+    <marker id="one-end" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <line x1="4" y1="1" x2="4" y2="9" stroke="#10B981" stroke-width="2"/>
+      <line x1="8" y1="1" x2="8" y2="9" stroke="#10B981" stroke-width="2"/>
+    </marker>
+  </defs>
+
+  <!-- ========================================== -->
+  <!-- TOP BANNER (Exact Style from Reference Image) -->
+  <!-- ========================================== -->
+  <rect x="40" y="24" width="1540" height="74" rx="10" fill="#1E3A8A" filter="url(#header-shadow)"/>
+  <text x="65" y="56" fill="#FFFFFF" font-size="20" font-weight="bold">Football Pitch Reservation System (FPRS) — Entity Relationship Diagram (ERD)</text>
+  <text x="65" y="80" fill="#93C5FD" font-size="13">Software Engineering Specification | Model Engine: PostgreSQL 16 | Team: عمار المهلل، أمجد القنوي، حسين حبيب، مهند الترجمي</text>
+  <rect x="1390" y="44" width="170" height="34" rx="6" fill="#3B82F6"/>
+  <text x="1475" y="66" fill="#FFFFFF" font-size="12" font-weight="bold" text-anchor="middle">EdrawMax Compatible</text>
+
+  <!-- ========================================== -->
+  <!-- RELATIONSHIP CONNECTORS                     -->
+  <!-- ========================================== -->
+
+  <!-- 1. USER -> TEAM (1 : N) -->
+  <path d="M 370 190 L 430 190" fill="none" stroke="#64748B" stroke-width="2" marker-start="url(#one-start)" marker-end="url(#many-end)"/>
+  <rect x="382" y="179" width="36" height="18" rx="4" fill="#E2E8F0"/>
+  <text x="400" y="192" font-size="10" fill="#1E293B" font-weight="bold" text-anchor="middle">1 : N</text>
+
+  <!-- 2. USER -> PITCH (1 : N Owner) -->
+  <path d="M 220 395 L 220 415 L 810 415 L 810 395" fill="none" stroke="#64748B" stroke-width="2" stroke-dasharray="5,3" marker-start="url(#one-start)" marker-end="url(#many-end)"/>
+  <rect x="585" y="406" width="75" height="18" rx="4" fill="#E2E8F0"/>
+  <text x="622" y="419" font-size="10" fill="#1E293B" font-weight="bold" text-anchor="middle">1:N (Owner)</text>
+
+  <!-- 3. PITCH -> PITCH_SLOT (1 : N) -->
+  <path d="M 1140 220 L 1220 220" fill="none" stroke="#64748B" stroke-width="2" marker-start="url(#one-start)" marker-end="url(#many-end)"/>
+  <rect x="1162" y="209" width="36" height="18" rx="4" fill="#E2E8F0"/>
+  <text x="1180" y="202" font-size="10" fill="#1E293B" font-weight="bold" text-anchor="middle">1 : N</text>
+
+  <!-- 4. USER -> SUBSCRIPTION (1 : N) -->
+  <path d="M 100 395 L 100 445" fill="none" stroke="#64748B" stroke-width="2" marker-start="url(#one-start)" marker-end="url(#many-end)"/>
+  <rect x="82" y="412" width="36" height="18" rx="4" fill="#E2E8F0"/>
+  <text x="100" y="425" font-size="10" fill="#1E293B" font-weight="bold" text-anchor="middle">1 : N</text>
+
+  <!-- 5. SUBSCRIPTION -> BOOKING (1 : N Rec) -->
+  <path d="M 370 540 L 430 540" fill="none" stroke="#D97706" stroke-width="2" marker-start="url(#one-start)" marker-end="url(#many-end)"/>
+  <rect x="377" y="529" width="46" height="18" rx="4" fill="#FEF3C7"/>
+  <text x="400" y="542" font-size="10" fill="#92400E" font-weight="bold" text-anchor="middle">1:N (Rec)</text>
+
+  <!-- 6. PITCH -> BOOKING (1 : N) -->
+  <path d="M 870 395 L 870 440 L 750 440" fill="none" stroke="#64748B" stroke-width="2" marker-start="url(#one-start)" marker-end="url(#many-end)"/>
+  <rect x="790" y="431" width="36" height="18" rx="4" fill="#E2E8F0"/>
+  <text x="808" y="444" font-size="10" fill="#1E293B" font-weight="bold" text-anchor="middle">1 : N</text>
+
+  <!-- 7. BOOKING -> BOOKING_SLOT (1 : N) -->
+  <path d="M 750 540 L 820 540" fill="none" stroke="#64748B" stroke-width="2" marker-start="url(#one-start)" marker-end="url(#many-end)"/>
+  <rect x="767" y="529" width="36" height="18" rx="4" fill="#E2E8F0"/>
+  <text x="785" y="542" font-size="10" fill="#1E293B" font-weight="bold" text-anchor="middle">1 : N</text>
+
+  <!-- 8. PITCH_SLOT -> BOOKING_SLOT (1 : N) -->
+  <path d="M 1250 395 L 1250 540 L 1140 540" fill="none" stroke="#64748B" stroke-width="2" marker-start="url(#one-start)" marker-end="url(#many-end)"/>
+  <rect x="1175" y="531" width="36" height="18" rx="4" fill="#E2E8F0"/>
+  <text x="1193" y="544" font-size="10" fill="#1E293B" font-weight="bold" text-anchor="middle">1 : N</text>
+
+  <!-- 9. BOOKING -> PAYMENT (1 : N) -->
+  <path d="M 470 710 L 470 735 L 230 735 L 230 760" fill="none" stroke="#7C3AED" stroke-width="2" marker-start="url(#one-start)" marker-end="url(#many-end)"/>
+  <rect x="320" y="726" width="55" height="18" rx="4" fill="#EDE9FE"/>
+  <text x="347" y="739" font-size="10" fill="#5B21B6" font-weight="bold" text-anchor="middle">1:N (Pay)</text>
+
+  <!-- 10. BOOKING -> TICKET (1 : 1 QR Pass) -->
+  <path d="M 580 710 L 580 760" fill="none" stroke="#059669" stroke-width="2.5" marker-start="url(#one-start)" marker-end="url(#one-end)"/>
+  <rect x="545" y="726" width="70" height="18" rx="4" fill="#D1FAE5"/>
+  <text x="580" y="739" font-size="10" fill="#065F46" font-weight="bold" text-anchor="middle">1:1 (QR Pass)</text>
+
+  <!-- 11. BOOKING -> REVIEW (1 : 1 Unique) -->
+  <path d="M 700 710 L 700 735 L 960 735 L 960 760" fill="none" stroke="#0284C7" stroke-width="2" marker-start="url(#one-start)" marker-end="url(#one-end)"/>
+  <rect x="805" y="726" width="65" height="18" rx="4" fill="#E0F2FE"/>
+  <text x="837" y="739" font-size="10" fill="#0369A1" font-weight="bold" text-anchor="middle">1:1 (Review)</text>
+
+  <!-- 12. PITCH -> MAINTENANCE (1 : N Audit) -->
+  <path d="M 1030 395 L 1030 430 L 1380 430 L 1380 760" fill="none" stroke="#DC2626" stroke-width="1.8" stroke-dasharray="5,4" marker-end="url(#many-end)"/>
+  <rect x="1345" y="421" width="70" height="18" rx="4" fill="#FEE2E2"/>
+  <text x="1380" y="434" font-size="10" fill="#991B1B" font-weight="bold" text-anchor="middle">1:N (Audit)</text>
+
+
+  <!-- ========================================== -->
+  <!-- ROW 1: MASTER ENTITIES                     -->
+  <!-- ========================================== -->
+
+  <!-- TABLE 1: USER (المستخدمون) -->
+  <g transform="translate(60, 135)" filter="url(#card-shadow)">
+    <rect width="310" height="255" rx="8" fill="#FFFFFF" stroke="#2563EB" stroke-width="1.5"/>
+    <path d="M 0 8 Q 0 0 8 0 L 302 0 Q 310 0 310 8 L 310 36 L 0 36 Z" fill="#2563EB"/>
+    <text x="15" y="24" fill="#FFFFFF" font-size="14" font-weight="bold">USERS (المستخدمون)</text>
+    <text x="295" y="24" fill="#BFDBFE" font-size="11" text-anchor="end">FR-01</text>
+    
+    <rect x="10" y="44" width="290" height="22" fill="#EFF6FF" rx="4"/>
+    <text x="18" y="59" font-size="11" font-weight="bold" fill="#DC2626">PK</text>
+    <text x="45" y="59" font-size="11" font-weight="bold" fill="#1E293B">user_id</text>
+    <text x="290" y="59" font-size="10" fill="#64748B" text-anchor="end">BIGSERIAL</text>
+
+    <text x="18" y="81" font-size="11" fill="#64748B">•</text>
+    <text x="45" y="81" font-size="11" fill="#1E293B">full_name</text>
+    <text x="290" y="81" font-size="10" fill="#64748B" text-anchor="end">VARCHAR(100)</text>
+
+    <text x="18" y="103" font-size="11" font-weight="bold" fill="#2563EB">UQ</text>
+    <text x="45" y="103" font-size="11" fill="#1E293B">phone</text>
+    <text x="290" y="103" font-size="10" fill="#64748B" text-anchor="end">VARCHAR(20)</text>
+
+    <text x="18" y="125" font-size="11" fill="#64748B">•</text>
+    <text x="45" y="125" font-size="11" fill="#1E293B">email</text>
+    <text x="290" y="125" font-size="10" fill="#64748B" text-anchor="end">VARCHAR(120)</text>
+
+    <text x="18" y="147" font-size="11" fill="#64748B">•</text>
+    <text x="45" y="147" font-size="11" fill="#1E293B">password_hash</text>
+    <text x="290" y="147" font-size="10" fill="#64748B" text-anchor="end">VARCHAR(255)</text>
+
+    <text x="18" y="169" font-size="11" fill="#64748B">•</text>
+    <text x="45" y="169" font-size="11" fill="#1E293B">role (PLAYER/OWNER/ADMIN)</text>
+    <text x="290" y="169" font-size="10" fill="#64748B" text-anchor="end">VARCHAR(20)</text>
+
+    <text x="18" y="191" font-size="11" fill="#64748B">•</text>
+    <text x="45" y="191" font-size="11" fill="#1E293B">is_verified</text>
+    <text x="290" y="191" font-size="10" fill="#64748B" text-anchor="end">BOOLEAN</text>
+
+    <text x="18" y="213" font-size="11" fill="#64748B">•</text>
+    <text x="45" y="213" font-size="11" fill="#1E293B">created_at</text>
+    <text x="290" y="213" font-size="10" fill="#64748B" text-anchor="end">TIMESTAMP</text>
+  </g>
+
+  <!-- TABLE 2: TEAM (الفرق الرياضية) -->
+  <g transform="translate(430, 135)" filter="url(#card-shadow)">
+    <rect width="320" height="170" rx="8" fill="#FFFFFF" stroke="#9333EA" stroke-width="1.5"/>
+    <path d="M 0 8 Q 0 0 8 0 L 312 0 Q 320 0 320 8 L 320 36 L 0 36 Z" fill="#9333EA"/>
+    <text x="15" y="24" fill="#FFFFFF" font-size="14" font-weight="bold">TEAMS (الفرق الرياضية)</text>
+    <text x="305" y="24" fill="#E9D5FF" font-size="11" text-anchor="end">FR-01/05</text>
+    
+    <rect x="10" y="44" width="300" height="22" fill="#FAF5FF" rx="4"/>
+    <text x="18" y="59" font-size="11" font-weight="bold" fill="#DC2626">PK</text>
+    <text x="45" y="59" font-size="11" font-weight="bold" fill="#1E293B">team_id</text>
+    <text x="300" y="59" font-size="10" fill="#64748B" text-anchor="end">BIGSERIAL</text>
+
+    <rect x="10" y="68" width="300" height="20" fill="#EFF6FF" rx="4"/>
+    <text x="18" y="82" font-size="11" font-weight="bold" fill="#2563EB">FK</text>
+    <text x="45" y="82" font-size="11" font-weight="bold" fill="#1E293B">captain_user_id -&gt; users</text>
+    <text x="300" y="82" font-size="10" fill="#64748B" text-anchor="end">BIGINT</text>
+
+    <text x="18" y="103" font-size="11" fill="#64748B">•</text>
+    <text x="45" y="103" font-size="11" fill="#1E293B">team_name</text>
+    <text x="300" y="103" font-size="10" fill="#64748B" text-anchor="end">VARCHAR(100)</text>
+
+    <text x="18" y="125" font-size="11" fill="#64748B">•</text>
+    <text x="45" y="125" font-size="11" fill="#1E293B">created_at</text>
+    <text x="300" y="125" font-size="10" fill="#64748B" text-anchor="end">TIMESTAMP</text>
+  </g>
+
+  <!-- TABLE 3: PITCH (الملاعب) -->
+  <g transform="translate(820, 135)" filter="url(#card-shadow)">
+    <rect width="320" height="255" rx="8" fill="#FFFFFF" stroke="#059669" stroke-width="1.5"/>
+    <path d="M 0 8 Q 0 0 8 0 L 312 0 Q 320 0 320 8 L 320 36 L 0 36 Z" fill="#059669"/>
+    <text x="15" y="24" fill="#FFFFFF" font-size="14" font-weight="bold">PITCHES (الملاعب)</text>
+    <text x="305" y="24" fill="#A7F3D0" font-size="11" text-anchor="end">FR-02</text>
+    
+    <rect x="10" y="44" width="300" height="22" fill="#ECFDF5" rx="4"/>
+    <text x="18" y="59" font-size="11" font-weight="bold" fill="#DC2626">PK</text>
+    <text x="45" y="59" font-size="11" font-weight="bold" fill="#1E293B">pitch_id</text>
+    <text x="300" y="59" font-size="10" fill="#64748B" text-anchor="end">BIGSERIAL</text>
+
+    <rect x="10" y="68" width="300" height="20" fill="#EFF6FF" rx="4"/>
+    <text x="18" y="82" font-size="11" font-weight="bold" fill="#2563EB">FK</text>
+    <text x="45" y="82" font-size="11" font-weight="bold" fill="#1E293B">owner_user_id -&gt; users</text>
+    <text x="300" y="82" font-size="10" fill="#64748B" text-anchor="end">BIGINT</text>
+
+    <text x="18" y="103" font-size="11" fill="#64748B">•</text>
+    <text x="45" y="103" font-size="11" fill="#1E293B">name, city, address</text>
+    <text x="300" y="103" font-size="10" fill="#64748B" text-anchor="end">VARCHAR</text>
+
+    <text x="18" y="125" font-size="11" fill="#64748B">•</text>
+    <text x="45" y="125" font-size="11" fill="#1E293B">surface_type (NATURAL/ART)</text>
+    <text x="300" y="125" font-size="10" fill="#64748B" text-anchor="end">VARCHAR(20)</text>
+
+    <text x="18" y="147" font-size="11" fill="#64748B">•</text>
+    <text x="45" y="147" font-size="11" fill="#1E293B">pitch_size (5v5, 7v7, 11v11)</text>
+    <text x="300" y="147" font-size="10" fill="#64748B" text-anchor="end">VARCHAR(20)</text>
+
+    <text x="18" y="169" font-size="11" fill="#64748B">•</text>
+    <text x="45" y="169" font-size="11" fill="#1E293B">hourly_price</text>
+    <text x="300" y="169" font-size="10" fill="#64748B" text-anchor="end">NUMERIC(10,2)</text>
+
+    <text x="18" y="191" font-size="11" fill="#64748B">•</text>
+    <text x="45" y="191" font-size="11" fill="#1E293B">open_time, close_time</text>
+    <text x="300" y="191" font-size="10" fill="#64748B" text-anchor="end">TIME</text>
+
+    <text x="18" y="213" font-size="11" fill="#64748B">•</text>
+    <text x="45" y="213" font-size="11" fill="#1E293B">approval_status, is_active</text>
+    <text x="300" y="213" font-size="10" fill="#64748B" text-anchor="end">VARCHAR, BOOL</text>
+  </g>
+
+  <!-- TABLE 4: PITCH_SLOT (حصص الملعب / الفترات) -->
+  <g transform="translate(1220, 135)" filter="url(#card-shadow)">
+    <rect width="340" height="255" rx="8" fill="#FFFFFF" stroke="#B45309" stroke-width="1.5"/>
+    <path d="M 0 8 Q 0 0 8 0 L 332 0 Q 340 0 340 8 L 340 36 L 0 36 Z" fill="#B45309"/>
+    <text x="15" y="24" fill="#FFFFFF" font-size="14" font-weight="bold">TIME_SLOTS (الحصص بالساعة)</text>
+    <text x="325" y="24" fill="#FDE68A" font-size="11" text-anchor="end">FR-03/04</text>
+    
+    <rect x="10" y="44" width="320" height="22" fill="#FEF3C7" rx="4"/>
+    <text x="18" y="59" font-size="11" font-weight="bold" fill="#DC2626">PK</text>
+    <text x="45" y="59" font-size="11" font-weight="bold" fill="#1E293B">slot_id</text>
+    <text x="320" y="59" font-size="10" fill="#64748B" text-anchor="end">BIGSERIAL</text>
+
+    <rect x="10" y="68" width="320" height="20" fill="#ECFDF5" rx="4"/>
+    <text x="18" y="82" font-size="11" font-weight="bold" fill="#059669">FK</text>
+    <text x="45" y="82" font-size="11" font-weight="bold" fill="#1E293B">pitch_id -&gt; pitches</text>
+    <text x="320" y="82" font-size="10" fill="#64748B" text-anchor="end">BIGINT</text>
+
+    <text x="18" y="103" font-size="11" fill="#64748B">•</text>
+    <text x="45" y="103" font-size="11" fill="#1E293B">slot_date, start_time, end_time</text>
+    <text x="320" y="103" font-size="10" fill="#64748B" text-anchor="end">DATE, TIME</text>
+
+    <text x="18" y="125" font-size="11" font-weight="bold" fill="#D97706">•</text>
+    <text x="45" y="125" font-size="11" font-weight="bold" fill="#B45309">status (AVAILABLE/LOCKED/BOOKED)</text>
+    <text x="320" y="125" font-size="10" fill="#64748B" text-anchor="end">VARCHAR(20)</text>
+
+    <rect x="10" y="136" width="320" height="20" fill="#FEF2F2" rx="4"/>
+    <text x="18" y="150" font-size="11" font-weight="bold" fill="#DC2626">★</text>
+    <text x="45" y="150" font-size="11" font-weight="bold" fill="#DC2626">lock_expires_at (5-Min Lock)</text>
+    <text x="320" y="150" font-size="10" fill="#DC2626" text-anchor="end">TIMESTAMP</text>
+
+    <text x="18" y="171" font-size="11" fill="#64748B">•</text>
+    <text x="45" y="171" font-size="11" fill="#1E293B">locked_by_user_id</text>
+    <text x="320" y="171" font-size="10" fill="#64748B" text-anchor="end">BIGINT</text>
+
+    <rect x="10" y="184" width="320" height="20" fill="#EFF6FF" rx="4"/>
+    <text x="18" y="198" font-size="11" font-weight="bold" fill="#2563EB">UQ</text>
+    <text x="45" y="198" font-size="10.5" font-weight="bold" fill="#1E293B">UNIQUE(pitch_id, date, start_time)</text>
+    <text x="320" y="198" font-size="9" fill="#2563EB" text-anchor="end">CONSTRAINT</text>
+  </g>
+
+
+  <!-- ========================================== -->
+  <!-- ROW 2: BOOKING, RECURRING, JUNCTION & CALLOUT -->
+  <!-- ========================================== -->
+
+  <!-- TABLE 5: SUBSCRIPTION (الاشتراكات الدورية) -->
+  <g transform="translate(60, 445)" filter="url(#card-shadow)">
+    <rect width="310" height="255" rx="8" fill="#FFFFFF" stroke="#D97706" stroke-width="1.5"/>
+    <path d="M 0 8 Q 0 0 8 0 L 302 0 Q 310 0 310 8 L 310 36 L 0 36 Z" fill="#D97706"/>
+    <text x="15" y="24" fill="#FFFFFF" font-size="14" font-weight="bold">RECURRING_SUBS (الاشتراكات)</text>
+    <text x="295" y="24" fill="#FDE68A" font-size="11" text-anchor="end">FR-05</text>
+    
+    <rect x="10" y="44" width="290" height="22" fill="#FEF3C7" rx="4"/>
+    <text x="18" y="59" font-size="11" font-weight="bold" fill="#DC2626">PK</text>
+    <text x="45" y="59" font-size="11" font-weight="bold" fill="#1E293B">subscription_id</text>
+    <text x="290" y="59" font-size="10" fill="#64748B" text-anchor="end">BIGSERIAL</text>
+
+    <rect x="10" y="68" width="290" height="19" fill="#EFF6FF" rx="4"/>
+    <text x="18" y="82" font-size="11" font-weight="bold" fill="#2563EB">FK</text>
+    <text x="45" y="82" font-size="11" font-weight="bold" fill="#1E293B">user_id -&gt; users</text>
+    <text x="290" y="82" font-size="10" fill="#64748B" text-anchor="end">BIGINT</text>
+
+    <rect x="10" y="89" width="290" height="19" fill="#FAF5FF" rx="4"/>
+    <text x="18" y="103" font-size="11" font-weight="bold" fill="#9333EA">FK</text>
+    <text x="45" y="103" font-size="11" font-weight="bold" fill="#1E293B">team_id -&gt; teams (nullable)</text>
+    <text x="290" y="103" font-size="10" fill="#64748B" text-anchor="end">BIGINT</text>
+
+    <rect x="10" y="110" width="290" height="19" fill="#ECFDF5" rx="4"/>
+    <text x="18" y="124" font-size="11" font-weight="bold" fill="#059669">FK</text>
+    <text x="45" y="124" font-size="11" font-weight="bold" fill="#1E293B">pitch_id -&gt; pitches</text>
+    <text x="290" y="124" font-size="10" fill="#64748B" text-anchor="end">BIGINT</text>
+
+    <text x="18" y="144" font-size="11" fill="#64748B">•</text>
+    <text x="45" y="144" font-size="11" fill="#1E293B">day_of_week (SATURDAY...)</text>
+    <text x="290" y="144" font-size="10" fill="#64748B" text-anchor="end">VARCHAR(15)</text>
+
+    <text x="18" y="165" font-size="11" fill="#64748B">•</text>
+    <text x="45" y="165" font-size="11" fill="#1E293B">start_time, end_time, start_date</text>
+    <text x="290" y="165" font-size="10" fill="#64748B" text-anchor="end">TIME, DATE</text>
+
+    <text x="18" y="186" font-size="11" fill="#64748B">•</text>
+    <text x="45" y="186" font-size="11" fill="#1E293B">discount_percentage, status</text>
+    <text x="290" y="186" font-size="10" fill="#64748B" text-anchor="end">NUMERIC, STAT</text>
+  </g>
+
+  <!-- TABLE 6: BOOKING (الحجوزات الأساسية) -->
+  <g transform="translate(430, 445)" filter="url(#card-shadow)">
+    <rect width="320" height="285" rx="8" fill="#FFFFFF" stroke="#1D4ED8" stroke-width="1.5"/>
+    <path d="M 0 8 Q 0 0 8 0 L 312 0 Q 320 0 320 8 L 320 36 L 0 36 Z" fill="#1D4ED8"/>
+    <text x="15" y="24" fill="#FFFFFF" font-size="14" font-weight="bold">BOOKINGS (الحجوزات)</text>
+    <text x="305" y="24" fill="#BFDBFE" font-size="11" text-anchor="end">FR-04/08</text>
+    
+    <rect x="10" y="44" width="300" height="22" fill="#EFF6FF" rx="4"/>
+    <text x="18" y="59" font-size="11" font-weight="bold" fill="#DC2626">PK</text>
+    <text x="45" y="59" font-size="11" font-weight="bold" fill="#1E293B">booking_id</text>
+    <text x="300" y="59" font-size="10" fill="#64748B" text-anchor="end">BIGSERIAL</text>
+
+    <text x="18" y="79" font-size="11" font-weight="bold" fill="#2563EB">UQ</text>
+    <text x="45" y="79" font-size="11" fill="#1E293B">booking_code</text>
+    <text x="300" y="79" font-size="10" fill="#64748B" text-anchor="end">VARCHAR(30)</text>
+
+    <rect x="10" y="86" width="300" height="19" fill="#EFF6FF" rx="4"/>
+    <text x="18" y="100" font-size="11" font-weight="bold" fill="#2563EB">FK</text>
+    <text x="45" y="100" font-size="11" font-weight="bold" fill="#1E293B">user_id, pitch_id</text>
+    <text x="300" y="100" font-size="10" fill="#64748B" text-anchor="end">BIGINT</text>
+
+    <text x="18" y="120" font-size="11" fill="#64748B">•</text>
+    <text x="45" y="120" font-size="11" fill="#1E293B">booking_type (ONLINE/OFFLINE/REC)</text>
+    <text x="300" y="120" font-size="10" fill="#64748B" text-anchor="end">VARCHAR(20)</text>
+
+    <text x="18" y="141" font-size="11" fill="#64748B">•</text>
+    <text x="45" y="141" font-size="11" fill="#1E293B">total_amount, paid_amount</text>
+    <text x="300" y="141" font-size="10" fill="#64748B" text-anchor="end">NUMERIC(10,2)</text>
+
+    <text x="18" y="162" font-size="11" fill="#64748B">•</text>
+    <text x="45" y="162" font-size="11" fill="#1E293B">remaining_amount (Deposit)</text>
+    <text x="300" y="162" font-size="10" fill="#64748B" text-anchor="end">NUMERIC(10,2)</text>
+
+    <text x="18" y="183" font-size="11" fill="#64748B">•</text>
+    <text x="45" y="183" font-size="11" fill="#1E293B">booking_status (CONFIRMED/IN_PLAY)</text>
+    <text x="300" y="183" font-size="10" fill="#64748B" text-anchor="end">VARCHAR(25)</text>
+
+    <rect x="10" y="191" width="300" height="19" fill="#F0FDF4" rx="4"/>
+    <text x="18" y="205" font-size="11" font-weight="bold" fill="#16A34A">★</text>
+    <text x="45" y="205" font-size="11" font-weight="bold" fill="#16A34A">is_archived (Soft Archive FR-09)</text>
+    <text x="300" y="205" font-size="10" fill="#16A34A" text-anchor="end">BOOLEAN</text>
+
+    <text x="18" y="225" font-size="11" fill="#64748B">•</text>
+    <text x="45" y="225" font-size="11" fill="#1E293B">offline_customer_name, phone</text>
+    <text x="300" y="225" font-size="10" fill="#64748B" text-anchor="end">VARCHAR</text>
+
+    <text x="18" y="246" font-size="11" fill="#64748B">•</text>
+    <text x="45" y="246" font-size="11" fill="#1E293B">created_at, archived_at</text>
+    <text x="300" y="246" font-size="10" fill="#64748B" text-anchor="end">TIMESTAMP</text>
+  </g>
+
+  <!-- TABLE 7: BOOKING_SLOT (حصص الحجز - Junction Table) -->
+  <g transform="translate(820, 480)" filter="url(#card-shadow)">
+    <rect width="320" height="165" rx="8" fill="#FFFFFF" stroke="#475569" stroke-width="1.5"/>
+    <path d="M 0 8 Q 0 0 8 0 L 312 0 Q 320 0 320 8 L 320 36 L 0 36 Z" fill="#334155"/>
+    <text x="15" y="24" fill="#FFFFFF" font-size="14" font-weight="bold">BOOKING_SLOTS (حصص الحجز)</text>
+    <text x="305" y="24" fill="#CBD5E1" font-size="11" text-anchor="end">Junction</text>
+    
+    <rect x="10" y="44" width="300" height="22" fill="#F1F5F9" rx="4"/>
+    <text x="18" y="59" font-size="10.5" font-weight="bold" fill="#DC2626">PK</text>
+    <text x="45" y="59" font-size="11" font-weight="bold" fill="#1E293B">booking_slot_id</text>
+    <text x="300" y="59" font-size="10" fill="#64748B" text-anchor="end">BIGSERIAL</text>
+
+    <rect x="10" y="68" width="300" height="20" fill="#EFF6FF" rx="4"/>
+    <text x="18" y="82" font-size="10.5" font-weight="bold" fill="#2563EB">FK</text>
+    <text x="45" y="82" font-size="11" font-weight="bold" fill="#1E293B">booking_id -&gt; bookings</text>
+    <text x="300" y="82" font-size="10" fill="#64748B" text-anchor="end">BIGINT</text>
+
+    <rect x="10" y="90" width="300" height="20" fill="#FEF3C7" rx="4"/>
+    <text x="18" y="104" font-size="10.5" font-weight="bold" fill="#B45309">FK</text>
+    <text x="45" y="104" font-size="11" font-weight="bold" fill="#1E293B">slot_id -&gt; time_slots</text>
+    <text x="300" y="104" font-size="10" fill="#64748B" text-anchor="end">BIGINT</text>
+
+    <text x="18" y="125" font-size="11" fill="#64748B">•</text>
+    <text x="45" y="125" font-size="11" fill="#1E293B">slot_price_applied</text>
+    <text x="300" y="125" font-size="10" fill="#64748B" text-anchor="end">NUMERIC(10,2)</text>
+  </g>
+
+  <!-- CALLOUT BOX: ARCHITECTURE & BUSINESS RULES -->
+  <g transform="translate(1220, 445)" filter="url(#card-shadow)">
+    <rect width="340" height="285" rx="8" fill="#F0FDF4" stroke="#16A34A" stroke-width="1.5"/>
+    <path d="M 0 8 Q 0 0 8 0 L 332 0 Q 340 0 340 8 L 340 36 L 0 36 Z" fill="#15803D"/>
+    <text x="15" y="24" fill="#FFFFFF" font-size="14" font-weight="bold">ملاحظات التصميم وهندسة النظام</text>
+    <text x="325" y="24" fill="#BBF7D0" font-size="11" text-anchor="end">Architecture</text>
+    
+    <text x="15" y="58" font-size="11.5" font-weight="bold" fill="#166534">1. منع التعارض والتضارب (Double Booking):</text>
+    <text x="22" y="75" font-size="10.5" fill="#334155">• قفل مؤقت (5 دقائق) في PITCH_SLOT عبر lock_expires_at.</text>
+    <text x="22" y="92" font-size="10.5" fill="#334155">• قيد فريد قطعي UNIQUE(pitch_id, slot_date, start_time).</text>
+
+    <text x="15" y="115" font-size="11.5" font-weight="bold" fill="#166534">2. حجز الساعات المتعددة (Multi-Slot):</text>
+    <text x="22" y="132" font-size="10.5" fill="#334155">• جدول وسيط BOOKING_SLOT يربط الحجز بعدة فترات زمنية.</text>
+
+    <text x="15" y="155" font-size="11.5" font-weight="bold" fill="#166534">3. التثبيت الأسبوعي الدوري (Subscriptions):</text>
+    <text x="22" y="172" font-size="10.5" fill="#334155">• جدول SUBSCRIPTION يثبت موعد محدد أسبوعياً كاشتراك شهر.</text>
+
+    <text x="15" y="195" font-size="11.5" font-weight="bold" fill="#166534">4. التذاكر المشفرة وبوابات الدخول (QR Pass):</text>
+    <text x="22" y="212" font-size="10.5" fill="#334155">• كود مشفر بـ HMAC لمنع التزوير والتأكيد عند البوابة.</text>
+
+    <text x="15" y="235" font-size="11.5" font-weight="bold" fill="#166534">5. الحجوزات اليدوية والأرشفة (Offline &amp; Archive):</text>
+    <text x="22" y="252" font-size="10.5" fill="#334155">• يدعم زبائن الهاتف + أرشفة ناعمة is_archived دون حذف.</text>
+  </g>
+
+
+  <!-- ========================================== -->
+  <!-- ROW 3: DOWNSTREAM & TRANSACTIONAL TABLES   -->
+  <!-- ========================================== -->
+
+  <!-- TABLE 8: PAYMENT (العمليات المالية) -->
+  <g transform="translate(60, 760)" filter="url(#card-shadow)">
+    <rect width="310" height="240" rx="8" fill="#FFFFFF" stroke="#7C3AED" stroke-width="1.5"/>
+    <path d="M 0 8 Q 0 0 8 0 L 302 0 Q 310 0 310 8 L 310 36 L 0 36 Z" fill="#7C3AED"/>
+    <text x="15" y="24" fill="#FFFFFF" font-size="14" font-weight="bold">PAYMENTS (العمليات المالية)</text>
+    <text x="295" y="24" fill="#DDD6FE" font-size="11" text-anchor="end">FR-06</text>
+    
+    <rect x="10" y="44" width="290" height="22" fill="#F5F3FF" rx="4"/>
+    <text x="18" y="59" font-size="11" font-weight="bold" fill="#DC2626">PK</text>
+    <text x="45" y="59" font-size="11" font-weight="bold" fill="#1E293B">payment_id</text>
+    <text x="290" y="59" font-size="10" fill="#64748B" text-anchor="end">BIGSERIAL</text>
+
+    <rect x="10" y="68" width="290" height="20" fill="#EFF6FF" rx="4"/>
+    <text x="18" y="82" font-size="11" font-weight="bold" fill="#2563EB">FK</text>
+    <text x="45" y="82" font-size="11" font-weight="bold" fill="#1E293B">booking_id -&gt; bookings</text>
+    <text x="290" y="82" font-size="10" fill="#64748B" text-anchor="end">BIGINT</text>
+
+    <text x="18" y="103" font-size="11" fill="#64748B">•</text>
+    <text x="45" y="103" font-size="11" fill="#1E293B">payment_method (MADA/CARD/QR)</text>
+    <text x="290" y="103" font-size="10" fill="#64748B" text-anchor="end">VARCHAR(25)</text>
+
+    <text x="18" y="125" font-size="11" fill="#64748B">•</text>
+    <text x="45" y="125" font-size="11" fill="#1E293B">amount, payment_type (FULL/DEPOSIT)</text>
+    <text x="290" y="125" font-size="10" fill="#64748B" text-anchor="end">NUMERIC</text>
+
+    <text x="18" y="147" font-size="11" fill="#64748B">•</text>
+    <text x="45" y="147" font-size="11" fill="#1E293B">provider_reference</text>
+    <text x="290" y="147" font-size="10" fill="#64748B" text-anchor="end">VARCHAR(100)</text>
+
+    <text x="18" y="169" font-size="11" fill="#64748B">•</text>
+    <text x="45" y="169" font-size="11" fill="#1E293B">transaction_reference, status</text>
+    <text x="290" y="169" font-size="10" fill="#64748B" text-anchor="end">VARCHAR, TIME</text>
+
+    <text x="18" y="191" font-size="11" fill="#64748B">•</text>
+    <text x="45" y="191" font-size="11" fill="#1E293B">paid_at, refund_amount, refunded_at</text>
+    <text x="290" y="191" font-size="10" fill="#64748B" text-anchor="end">TIME, NUMERIC</text>
+  </g>
+
+  <!-- TABLE 9: TICKET (تذاكر المباراة الرقمية) -->
+  <g transform="translate(430, 760)" filter="url(#card-shadow)">
+    <rect width="320" height="240" rx="8" fill="#FFFFFF" stroke="#059669" stroke-width="1.5"/>
+    <path d="M 0 8 Q 0 0 8 0 L 312 0 Q 320 0 320 8 L 320 36 L 0 36 Z" fill="#059669"/>
+    <text x="15" y="24" fill="#FFFFFF" font-size="14" font-weight="bold">MATCH_PASSES (تذاكر الـ QR)</text>
+    <text x="305" y="24" fill="#A7F3D0" font-size="11" text-anchor="end">FR-06/07</text>
+    
+    <rect x="10" y="44" width="300" height="22" fill="#ECFDF5" rx="4"/>
+    <text x="18" y="59" font-size="11" font-weight="bold" fill="#DC2626">PK</text>
+    <text x="45" y="59" font-size="11" font-weight="bold" fill="#1E293B">pass_id</text>
+    <text x="300" y="59" font-size="10" fill="#64748B" text-anchor="end">BIGSERIAL</text>
+
+    <rect x="10" y="68" width="300" height="20" fill="#EFF6FF" rx="4"/>
+    <text x="18" y="82" font-size="11" font-weight="bold" fill="#2563EB">FK</text>
+    <text x="45" y="82" font-size="11" font-weight="bold" fill="#1E293B">booking_id (1:1 Unique)</text>
+    <text x="300" y="82" font-size="10" fill="#64748B" text-anchor="end">BIGINT</text>
+
+    <rect x="10" y="90" width="300" height="20" fill="#F0FDF4" rx="4"/>
+    <text x="18" y="104" font-size="11" font-weight="bold" fill="#059669">★</text>
+    <text x="45" y="104" font-size="11" font-weight="bold" fill="#065F46">qr_token_encrypted (HMAC)</text>
+    <text x="300" y="104" font-size="10" fill="#065F46" text-anchor="end">TEXT</text>
+
+    <text x="18" y="125" font-size="11" fill="#64748B">•</text>
+    <text x="45" y="125" font-size="11" fill="#1E293B">status (ACTIVE/USED/CANCELLED)</text>
+    <text x="300" y="125" font-size="10" fill="#64748B" text-anchor="end">VARCHAR(20)</text>
+
+    <text x="18" y="147" font-size="11" fill="#64748B">•</text>
+    <text x="45" y="147" font-size="11" fill="#1E293B">check_in_status (ARRIVED/NO_SHOW)</text>
+    <text x="300" y="147" font-size="10" fill="#64748B" text-anchor="end">VARCHAR(25)</text>
+
+    <text x="18" y="169" font-size="11" fill="#64748B">•</text>
+    <text x="45" y="169" font-size="11" fill="#1E293B">checked_in_at, scanned_by_user</text>
+    <text x="300" y="169" font-size="10" fill="#64748B" text-anchor="end">TIME, BIGINT</text>
+  </g>
+
+  <!-- TABLE 10: REVIEW (التقييمات والمراجعات) -->
+  <g transform="translate(820, 760)" filter="url(#card-shadow)">
+    <rect width="320" height="240" rx="8" fill="#FFFFFF" stroke="#0284C7" stroke-width="1.5"/>
+    <path d="M 0 8 Q 0 0 8 0 L 312 0 Q 320 0 320 8 L 320 36 L 0 36 Z" fill="#0284C7"/>
+    <text x="15" y="24" fill="#FFFFFF" font-size="14" font-weight="bold">REVIEWS (التقييمات)</text>
+    <text x="305" y="24" fill="#BAE6FD" font-size="11" text-anchor="end">FR-10</text>
+    
+    <rect x="10" y="44" width="300" height="22" fill="#F0F9FF" rx="4"/>
+    <text x="18" y="59" font-size="11" font-weight="bold" fill="#DC2626">PK</text>
+    <text x="45" y="59" font-size="11" font-weight="bold" fill="#1E293B">review_id</text>
+    <text x="300" y="59" font-size="10" fill="#64748B" text-anchor="end">BIGSERIAL</text>
+
+    <rect x="10" y="68" width="300" height="20" fill="#EFF6FF" rx="4"/>
+    <text x="18" y="82" font-size="11" font-weight="bold" fill="#2563EB">FK</text>
+    <text x="45" y="82" font-size="11" font-weight="bold" fill="#1E293B">booking_id -&gt; bookings (Unique)</text>
+    <text x="300" y="82" font-size="10" fill="#64748B" text-anchor="end">BIGINT</text>
+
+    <rect x="10" y="90" width="300" height="20" fill="#EFF6FF" rx="4"/>
+    <text x="18" y="104" font-size="11" font-weight="bold" fill="#2563EB">FK</text>
+    <text x="45" y="104" font-size="11" font-weight="bold" fill="#1E293B">player_user_id -&gt; users</text>
+    <text x="300" y="104" font-size="10" fill="#64748B" text-anchor="end">BIGINT</text>
+
+    <rect x="10" y="112" width="300" height="20" fill="#ECFDF5" rx="4"/>
+    <text x="18" y="126" font-size="11" font-weight="bold" fill="#059669">FK</text>
+    <text x="45" y="126" font-size="11" font-weight="bold" fill="#1E293B">pitch_id -&gt; pitches</text>
+    <text x="300" y="126" font-size="10" fill="#64748B" text-anchor="end">BIGINT</text>
+
+    <text x="18" y="147" font-size="11" fill="#64748B">•</text>
+    <text x="45" y="147" font-size="11" fill="#1E293B">rating (1 to 5 Stars)</text>
+    <text x="300" y="147" font-size="10" fill="#64748B" text-anchor="end">INT</text>
+
+    <text x="18" y="169" font-size="11" fill="#64748B">•</text>
+    <text x="45" y="169" font-size="11" fill="#1E293B">comment</text>
+    <text x="300" y="169" font-size="10" fill="#64748B" text-anchor="end">TEXT</text>
+
+    <text x="18" y="191" font-size="11" fill="#64748B">•</text>
+    <text x="45" y="191" font-size="11" fill="#1E293B">created_at</text>
+    <text x="300" y="191" font-size="10" fill="#64748B" text-anchor="end">TIMESTAMP</text>
+  </g>
+
+  <!-- TABLE 11: MAINTENANCE (جدول الصيانة) -->
+  <g transform="translate(1220, 760)" filter="url(#card-shadow)">
+    <rect width="340" height="240" rx="8" fill="#FFFFFF" stroke="#DC2626" stroke-width="1.5"/>
+    <path d="M 0 8 Q 0 0 8 0 L 332 0 Q 340 0 340 8 L 340 36 L 0 36 Z" fill="#DC2626"/>
+    <text x="15" y="24" fill="#FFFFFF" font-size="14" font-weight="bold">MAINTENANCE (جدول الصيانة)</text>
+    <text x="325" y="24" fill="#FECACA" font-size="11" text-anchor="end">FR-11</text>
+    
+    <rect x="10" y="44" width="320" height="22" fill="#FEE2E2" rx="4"/>
+    <text x="18" y="59" font-size="11" font-weight="bold" fill="#DC2626">PK</text>
+    <text x="45" y="59" font-size="11" font-weight="bold" fill="#1E293B">maintenance_id</text>
+    <text x="320" y="59" font-size="10" fill="#64748B" text-anchor="end">BIGSERIAL</text>
+
+    <rect x="10" y="68" width="320" height="20" fill="#ECFDF5" rx="4"/>
+    <text x="18" y="82" font-size="11" font-weight="bold" fill="#059669">FK</text>
+    <text x="45" y="82" font-size="11" font-weight="bold" fill="#1E293B">pitch_id -&gt; pitches</text>
+    <text x="320" y="82" font-size="10" fill="#64748B" text-anchor="end">BIGINT</text>
+
+    <rect x="10" y="90" width="320" height="20" fill="#EFF6FF" rx="4"/>
+    <text x="18" y="104" font-size="11" font-weight="bold" fill="#2563EB">FK</text>
+    <text x="45" y="104" font-size="11" font-weight="bold" fill="#1E293B">created_by_user_id -&gt; users</text>
+    <text x="320" y="104" font-size="10" fill="#64748B" text-anchor="end">BIGINT</text>
+
+    <text x="18" y="125" font-size="11" fill="#64748B">•</text>
+    <text x="45" y="125" font-size="11" fill="#1E293B">start_datetime, end_datetime</text>
+    <text x="320" y="125" font-size="10" fill="#64748B" text-anchor="end">TIMESTAMP</text>
+
+    <text x="18" y="147" font-size="11" fill="#64748B">•</text>
+    <text x="45" y="147" font-size="11" fill="#1E293B">maintenance_reason</text>
+    <text x="320" y="147" font-size="10" fill="#64748B" text-anchor="end">TEXT</text>
+
+    <text x="18" y="169" font-size="11" fill="#64748B">•</text>
+    <text x="45" y="169" font-size="11" fill="#1E293B">status (SCHEDULED/IN_PROGRESS)</text>
+    <text x="320" y="169" font-size="10" fill="#64748B" text-anchor="end">VARCHAR(20)</text>
+
+    <text x="18" y="191" font-size="11" fill="#64748B">•</text>
+    <text x="45" y="191" font-size="11" fill="#1E293B">created_at</text>
+    <text x="320" y="191" font-size="10" fill="#64748B" text-anchor="end">TIMESTAMP</text>
+  </g>
+
+  <!-- ========================================== -->
+  <!-- FOOTER / LEGEND                            -->
+  <!-- ========================================== -->
+  <rect x="40" y="1035" width="1540" height="52" rx="8" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1"/>
+  <text x="60" y="1066" font-size="12" font-weight="bold" fill="#1E293B">مفتاح المخطط (Schema Legend):</text>
+  
+  <rect x="230" y="1052" width="30" height="18" rx="4" fill="#EFF6FF"/>
+  <text x="245" y="1065" font-size="10" font-weight="bold" fill="#DC2626" text-anchor="middle">PK</text>
+  <text x="270" y="1066" font-size="11" fill="#475569">Primary Key</text>
+
+  <rect x="360" y="1052" width="30" height="18" rx="4" fill="#FEF3C7"/>
+  <text x="375" y="1065" font-size="10" font-weight="bold" fill="#B45309" text-anchor="middle">FK</text>
+  <text x="400" y="1066" font-size="11" fill="#475569">Foreign Key</text>
+
+  <rect x="490" y="1052" width="30" height="18" rx="4" fill="#EFF6FF"/>
+  <text x="505" y="1065" font-size="10" font-weight="bold" fill="#2563EB" text-anchor="middle">UQ</text>
+  <text x="530" y="1066" font-size="11" fill="#475569">Unique Constraint</text>
+
+  <rect x="650" y="1052" width="20" height="18" rx="4" fill="#FEE2E2"/>
+  <text x="660" y="1065" font-size="11" font-weight="bold" fill="#DC2626" text-anchor="middle">★</text>
+  <text x="680" y="1066" font-size="11" fill="#475569">Critical Anti-Concurrency / Business Logic</text>
+
+  <text x="1000" y="1066" font-size="11" fill="#64748B">PostgreSQL 16 &amp; MySQL 8 DDL Compatible | EdrawMax Drag-and-Drop Ready</text>
+</svg>
